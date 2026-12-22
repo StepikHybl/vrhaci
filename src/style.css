@@ -11,7 +11,7 @@ h1,h2,b,.btn,#lcode,#boxes i,#pad button{font-family:"Titan One",Rubik,system-ui
 small{font-size:14px;font-weight:700}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;pointer-events:none}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 10px 10px;pointer-events:none}
 .hud>div{background:#35101ad9;border-radius:14px;padding:7px 13px 5px;min-width:96px;max-width:39vw}
 .hud>div+div{text-align:right}
 .hud b{display:block;font-size:28px;line-height:1.1}
@@ -19,13 +19,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lives{display:flex;gap:4px;justify-content:flex-end}
 #lives svg{width:25px;height:25px}
 .tools{position:fixed;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
-body:has(#menu:not([hidden])) .tools{bottom:auto;top:12px}
+body:has(#menu:not([hidden])) .tools{bottom:auto;top:max(12px,env(safe-area-inset-top))}
 .tools button{width:44px;height:44px;border:0;border-radius:50%;background:#35101a90;color:var(--cream);display:grid;place-items:center;padding:0;cursor:pointer}
 .tools svg{width:22px;height:22px}
 #note{position:fixed;left:50%;top:20%;transform:translateX(-50%);width:max-content;max-width:86vw;background:var(--ink);padding:10px 18px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 #note.on{opacity:1}
 
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 20px 22px;text-align:center;gap:11px}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));text-align:center;gap:11px}
 .ov>*{flex:none}
 #menu{pointer-events:none}#menu>*{pointer-events:auto}
 #menu{background:linear-gradient(#35101a00 45%,#35101ab0 72%)}

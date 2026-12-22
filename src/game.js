@@ -254,16 +254,16 @@ function preview(){
 }
 function ui(){
   const st=room&&(room.online()?1:0),wait=now()-openedAt;
-  const s=[mode,shown,store.get('apples'),digits,room?.code,creator,mate?.peer,mateName(),mateP().ok,full,st,wait>12000,wait>25000,myName].join('|');if(s===us)return;us=s;
+  const s=[mode,shown,store.get('apples'),digits,room?.code,creator,mate?.peer,mateName(),mateP().ok,full,st,mate&&room?.direct(mate.peer),wait>8000,wait>12000,myName].join('|');if(s===us)return;us=s;
   for(const[id,m]of[['menu','menu'],['join','join'],['lobby','lobby']])$(id).hidden=mode!==m;if(mode!=='play'&&mode!=='solo')$('over').hidden=true;
   if(mode==='menu'){preview();const a=store.get('solo'),d=store.get('duo'),j=store.get('apples');$('rec').textContent=[d&&'Ve dvou '+d,a&&'Sám '+a,j&&'Jablka '+j].filter(Boolean).join('  ·  ')}
   if(mode==='join'){[...$('boxes').children].forEach((b,i)=>{b.textContent=digits[i]||'';b.className=i===digits.length?'on':''});$('bjoin').hidden=digits.length<5}
   if(mode==='lobby'&&room){
     $('lcode').textContent=room.code;$('invite').hidden=!creator||!!mate;$('bwait').hidden=!creator||!!mate;$('bstart').hidden=!creator;$('bstart').disabled=!mate||!mateP().ok;
-    $('lhint').textContent=full&&!mate?'Tahle hra už je plná (2/2).':creator?(mate?'Jste oba tady, můžeš spustit hru.':wait>25000?'Nejde to? Připojte oba telefony na stejnou Wi‑Fi, nebo na hotspot jednoho z nich.':wait>12000&&!st?'Nejde se připojit k internetu.':'Druhý ať dá Zadat kód a napíše tohle číslo.')
-      :mate?`Hru spustí ${mateName()}.`:wait>12000?'Hru s tímhle kódem zatím nevidím. Zkontroluj číslo a stejnou Wi‑Fi.':'Připojuji se…';
+    $('lhint').textContent=full&&!mate?'Tahle hra už je plná (2/2).':creator?(mate?'Jste oba tady, můžeš spustit hru.':!st&&wait>8000?'Nejde se připojit. Zkontroluj internet v telefonu.':'Druhý ať dá Zadat kód a napíše tohle číslo.')
+      :mate?`Hru spustí ${mateName()}.`:!st&&wait>8000?'Nejde se připojit. Zkontroluj internet v telefonu.':wait>12000?'Hru s tímhle kódem nevidím. Zkontroluj číslo a jestli má druhý pořád otevřené lobby.':'Připojuji se…';
     const li=(n,c,t)=>{const e=document.createElement('li'),a=document.createElement('span'),b=document.createElement('small');if(!n)e.className='e';e.style.setProperty('--c',c);a.textContent=n||'Volné místo';b.textContent=t;e.append(a,b);return e};
-    const mineLi=li(myName,'var(--me)','Ty'),other=mate?li(mateName(),'var(--mate)',mateP().ok||!creator?'Připojeno':'Připojuje se'):li('','','');
+    const mineLi=li(myName,'var(--me)','Ty'),other=mate?li(mateName(),'var(--mate)',!mateP().ok&&creator?'Připojuje se':room.direct(mate.peer)?'Přímo po Wi‑Fi':'Přes internet'):li('','','');
     $('slots').replaceChildren(...(creator?[mineLi,other]:[other,mineLi]))
   }
 }

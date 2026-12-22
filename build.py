@@ -16,6 +16,6 @@ open('dist/.nojekyll','w').close()
 open('dist/manifest.webmanifest','w').write('{"name":"Vrhači nožů","short_name":"Vrhači","lang":"cs","start_url":"./","display":"fullscreen","orientation":"portrait","background_color":"#b92a2c","theme_color":"#7d1a22","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}')
 shutil.copy('src/icon.svg','dist/icon.svg')
 es=['npx','esbuild','src/game.js','--bundle','--format=iife','--target=es2022','--minify','--legal-comments=eof','--charset=utf8','--log-level=warning']
-subprocess.check_call(es+['--define:TEST=false','--alias:strategies=./src/strat.prod.js','--outfile=dist/app.js'])
+subprocess.check_call(es+['--define:TEST=false','--alias:brokers=./src/brokers.js','--outfile=dist/app.js'])
 shutil.rmtree('dist-test',ignore_errors=True);shutil.copytree('dist','dist-test')
-subprocess.check_call(es+['--define:TEST=true','--alias:strategies=./src/strat.test.js','--outfile=dist-test/app.js'])
+subprocess.check_call(es+['--define:TEST=true','--alias:brokers=./test-brokers.js','--outfile=dist-test/app.js'])
