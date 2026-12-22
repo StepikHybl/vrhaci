@@ -1,1 +1,13 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Diagnostika</title><main id="o"></main><script src="diag.js"></script>
+<!DOCTYPE html><html lang="cs"><meta charset="utf-8"><title>Test spojení</title><h1>Test spojení</h1><main id="o"></main>
+<iframe id="a" src="../" width="360" height="640"></iframe><iframe id="b" src="../" width="360" height="640"></iframe>
+<script>
+const $=i=>document.getElementById(i),t0=Date.now(),log=m=>{const p=document.createElement('p');p.textContent=((Date.now()-t0)/1000).toFixed(1)+' s: '+m;$('o').append(p)},sl=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async(f,s)=>{for(let i=0;i<s*10;i++){try{const v=f();if(v)return v}catch{}await sl(100)}return null};
+(async()=>{const A=()=>$('a').contentDocument,B=()=>$('b').contentDocument;
+await wait(()=>A().getElementById('bmulti')&&B().getElementById('pad').children.length===12,10);A().getElementById('bmulti').click();
+const code=await wait(()=>A().getElementById('lcode').textContent,5);log('hráč 1 založil hru '+code);B().getElementById('bcode').click();for(const c of code)[...B().querySelectorAll('#pad button')].find(b=>b.textContent===c).click();
+const s=Date.now(),ok=await wait(()=>!A().getElementById('bstart').disabled,20);log(ok?'SPOJENO za '+((Date.now()-s)/1000).toFixed(1)+' s':'NESPOJENO: '+A().getElementById('lhint').textContent+' / '+B().getElementById('lhint').textContent);if(!ok)return;
+await sl(2500);log('lobby: '+[...A().querySelectorAll('#slots li')].map(e=>e.textContent).join(' | '));A().getElementById('bstart').click();
+const g=await wait(()=>!B().getElementById('hud').hidden&&!A().getElementById('hud').hidden,10);log(g?'HRA BĚŽÍ na obou':'hra se nespustila')
+})();
+</script></html>
