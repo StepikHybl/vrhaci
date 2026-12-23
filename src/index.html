@@ -2,41 +2,51 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>Vrhači nožů</title>
-<meta name="description" content="Kooperativní arkáda pro dva telefony: házejte nože do jednoho točícího se kola.">
+<title>Jahodový ostrov</title>
+<meta name="description" content="Společná farma, závody a ostrovy pro dva telefony.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#7d1a22">
+<meta name="theme-color" content="#4aa6c9">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="Jahodový ostrov">
+<meta property="og:description" content="Společná farma, závody a ostrovy pro dva telefony.">
+<meta property="og:image" content="https://stepikhybl.github.io/vrhaci/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
-<canvas id="c" aria-label="Herní plocha: ťuknutím hodíš nůž"></canvas>
+<canvas id="c" aria-label="Herní plocha"></canvas>
+<div id="safe"></div>
 
-<div class="hud" id="hud" hidden>
-  <div><b id="score">0</b><small id="lvl">Kolo 1</small></div>
-  <div><span id="lives"></span><small id="who"></small></div>
-</div>
-<div class="tools">
-  <button id="bquit" aria-label="Ukončit hru" hidden><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  <button id="bmute" aria-label="Zvuk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="snd"/></svg></button>
+<div id="hud" hidden>
+  <div class="top">
+    <button class="pill" id="coins"><img alt="" data-ic="ic:mince"><b id="ncoins">0</b></button>
+    <button class="goal" id="bgoal"><span id="gic"></span><span class="gt"><b id="gname"></b><i><u id="gbar"></u></i></span></button>
+    <button class="mate" id="bmate" aria-label="Parťák a nastavení"><img alt="" id="mface"><i id="mdot"></i></button>
+  </div>
+  <div id="tip" hidden></div>
+  <button id="bnight" hidden><img alt="" data-ic="ic:mesic"><b>Noční hlídka</b></button>
+  <div id="seeds"></div>
+  <nav id="nav">
+    <button id="bbarn"><img alt="" id="barnic"><span>Stodola</span></button>
+    <button id="borders"><img alt="" id="ordic"><span>Objednávky</span><em hidden>0</em></button>
+    <button id="brace" class="big"><img alt="" data-ic="ic:auto"><span>Závod</span></button>
+    <button id="bdeco"><img alt="" data-ic="ic:stetec"><span>Zdobit</span></button>
+    <button id="bmap"><img alt="" data-ic="ic:mapa"><span>Mapa</span></button>
+  </nav>
+  <div id="ghostbar" hidden><button class="btn" id="gput">Postavit</button><button class="btn alt" id="gdone">Hotovo</button></div>
 </div>
 
 <section class="ov" id="menu">
-  <h1>Vrhači nožů</h1>
-  <div class="pick">
-    <button id="kprev" aria-label="Předchozí nůž">‹</button>
-    <div><canvas id="kcv"></canvas><small id="kname"></small></div>
-    <button id="knext" aria-label="Další nůž">›</button>
-  </div>
-  <button class="btn" id="bmulti">Multiplayer</button>
-  <div class="row"><button class="btn alt" id="bcode">Zadat kód</button><button class="btn alt" id="bsolo">Trénink</button></div>
-  <small id="rec"></small>
+  <h1>Jahodový<br>ostrov</h1>
+  <div class="who"><button id="aprev" aria-label="Předchozí postavička">‹</button><div><img alt="" id="aface"><b id="aname"></b></div><button id="anext" aria-label="Další postavička">›</button></div>
+  <button class="btn" id="bplay">Hrát spolu</button>
+  <div class="row"><button class="btn alt" id="bcode">Zadat kód</button><button class="btn alt" id="bsolo">Sám na ostrov</button></div>
 </section>
 
 <section class="ov mid" id="join" hidden>
-  <h2>Zadej kód hry</h2>
+  <h2>Zadej kód</h2>
   <div id="boxes" aria-live="polite"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="pad"></div>
   <button class="btn" id="bjoin" hidden>Připojit se</button>
@@ -49,20 +59,18 @@
   <p id="lhint"></p>
   <div id="invite"><div id="qr"></div><button class="txt" id="bshare">Poslat odkaz</button></div>
   <ul id="slots"></ul>
-  <button class="btn" id="bstart">Spustit hru</button>
-  <button class="btn alt" id="bwait">Zatím trénovat</button>
-  <button class="txt" id="bback">Odejít</button>
+  <button class="btn" id="bgo">Na ostrov!</button>
+  <button class="btn alt" id="bwait">Zatím sám na ostrov</button>
+  <div class="row"><button class="txt" id="bother">Jiný kód</button><button class="txt" id="bback">Zpět</button></div>
 </section>
 
-<section class="ov mid" id="over" hidden>
-  <h2 id="ot">Konec představení</h2>
-  <b id="os">0</b>
-  <p id="or"></p>
-  <div id="stats"></div>
-  <button class="btn" id="bagain">Ještě jednou</button>
-  <button class="txt" id="bleave">Do menu</button>
-</section>
-<div id="note" role="status"></div>
+<div id="sheetbg" hidden></div>
+<section id="sheet" hidden aria-modal="true" role="dialog"><button id="sx" aria-label="Zavřít"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2 id="st"></h2><div id="sb"></div></section>
+<section id="ask" hidden role="alertdialog"><img alt="" id="qface"><div><b id="qt"></b><span id="qs"></span></div><div class="row"><button class="btn alt" id="qno">Teď ne</button><button class="btn" id="qyes">Jdeme!</button></div></section>
+<section id="wait" hidden><span id="wt"></span><button class="txt" id="wx">Zrušit</button></section>
+<div id="toast" role="status"></div>
+<div id="banner" hidden></div>
+<button id="bexit" hidden aria-label="Odejít ze závodu"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <script src="app.js?v=__V__"></script>
 </body>
 </html>

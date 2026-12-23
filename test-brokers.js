@@ -1,1 +1,1 @@
-export const brokers=['ws://localhost:8787','ws://localhost:1'];
+export const brokers=['ws://localhost:8787'];

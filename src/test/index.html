@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="cs"><meta charset="utf-8"><title>Zkouška spojení</title><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
+<style>body{margin:0;font:14px system-ui;background:#223}pre{color:#fff;margin:8px;white-space:pre-wrap}iframe{width:360px;height:720px;border:0;margin:4px}</style>
+<pre id="o">Zkouška běží…</pre><iframe name="ostrov-zka-" src="../"></iframe><iframe name="ostrov-zkb-" src="../"></iframe>
+<script>
+const o=document.getElementById('o'),t0=performance.now(),log=s=>{o.textContent+='\n'+((performance.now()-t0)/1000).toFixed(1)+' s  '+s},sl=ms=>new Promise(r=>setTimeout(r,ms));
+for(const k of Object.keys(localStorage))if(/^ostrov-zk/.test(k))localStorage.removeItem(k);
+const[f,g]=document.querySelectorAll('iframe'),q=(w,s)=>w.contentDocument.querySelector(s),until=async(fn,ms,n)=>{const e=performance.now()+ms;while(performance.now()<e){try{if(fn())return true}catch{}await sl(60)}throw Error('nestihlo se: '+n)};
+(async()=>{for(const w of[f,g])w.contentWindow.addEventListener('error',e=>log('CHYBA '+e.message));
+await until(()=>q(f,'#bplay')&&q(g,'#aface').src,15000,'načtení');log('načteno');await sl(500);q(f,'#bplay').click();await sl(400);const c=q(f,'#lcode').textContent;q(g,'#bcode').click();await sl(200);const t=performance.now();for(const d of c)[...q(g,'#pad').children].find(b=>b.textContent===d).click();
+await until(()=>!q(f,'#bgo').disabled&&!q(g,'#bgo').disabled,25000,'spojení');log('SPOJENO za '+Math.round(performance.now()-t)+' ms ('+[...q(f,'#slots').children][1].textContent+')');
+q(f,'#bgo').click();q(g,'#bgo').click();await sl(1500);log('na ostrově: '+f.contentDocument.body.dataset.s+' / '+g.contentDocument.body.dataset.s);
+q(f,'#brace').click();await sl(400);[...q(f,'#sb').querySelectorAll('.btn')].pop().click();await until(()=>!q(g,'#ask').hidden,8000,'pozvánka');log('pozvánka na závod dorazila');q(g,'#qyes').click();
+await until(()=>f.contentDocument.body.dataset.s==='race'&&g.contentDocument.body.dataset.s==='race',10000,'závod');log('ZÁVOD BĚŽÍ na obou');await sl(6000);log('HOTOVO')})().catch(e=>log('NEPROŠLO: '+e.message));
+</script></html>

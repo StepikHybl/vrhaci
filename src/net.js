@@ -6,18 +6,18 @@ import mqtt from 'mqtt';
 import {brokers} from 'brokers';
 
 export const newCode=()=>String(10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000);
-const now=()=>performance.now();
+const now=()=>performance.now(),GAP=85;
 
 export function openRoom(code){
   const self=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const base='vrhaci-nozu/v3/'+code+'/',people=new Map(),servers=[],sigSeen=new Set();
+  const base='jahodovy-ostrov/v1/'+code+'/',people=new Map(),servers=[],sigSeen=new Set();
   let mine={},seq=0,queued=false,closed=false,cb=()=>{},lastWire=-1e9,wireT=0,sigN=0;
   const fire=()=>queueMicrotask(()=>closed||cb());
   const wire=o=>{const s=JSON.stringify(o);for(const c of servers)if(c.connected)c.publish(base+self,s,{qos:0})};
   const packet=()=>({i:self,s:seq,p:mine});
   const beat=()=>{clearTimeout(wireT);wireT=0;lastWire=now();wire(packet())};
-  /* nejvýš 25 zpráv za sekundu, vždy ale odejde ten nejnovější stav */
-  const soon=()=>{if(!wireT)wireT=setTimeout(beat,Math.max(0,40-(now()-lastWire)))};
+  /* nejvýš 12 zpráv za sekundu, vždy ale odejde ten nejnovější stav */
+  const soon=()=>{if(!wireT)wireT=setTimeout(beat,Math.max(0,Math.max(0,GAP-(now()-lastWire))))};
 
   function heard(d,direct){
     if(closed||!d||typeof d.i!=='string'||d.i===self||d.i.length>40)return;
@@ -44,7 +44,7 @@ export function openRoom(code){
   }
   /* ---- servery ---- */
   for(const url of brokers)try{
-    const c=mqtt.connect(url,{clientId:'vrh-'+self+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:7000});
+    const c=mqtt.connect(url,{clientId:'jo-'+self+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:7000});
     c.on('connect',()=>{c.subscribe(base+'+',{qos:0},()=>{if(!closed){beat();fire()}})});
     c.on('message',(t,m)=>{try{heard(JSON.parse(m.toString()))}catch{}});c.on('error',()=>{});c.on('close',fire);servers.push(c)
   }catch(e){console.warn('Server',url,e)}
