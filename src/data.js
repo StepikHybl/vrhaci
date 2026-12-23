@@ -97,7 +97,7 @@ export const BADGES=[
   {k:'w5',n:'Pět výher',s:'win',v:5},{k:'w20',n:'Dvacet výher',s:'win',v:20},{k:'h100',n:'Zelené prsty',s:'harv',v:100},{k:'h600',n:'Velká sklizeň',s:'harv',v:600},
   {k:'o15',n:'Spolehlivý rozvoz',s:'order',v:15},{k:'o80',n:'Dvorní dodavatelé',s:'order',v:80},{k:'m30',n:'Postrach mývalů',s:'shoo',v:30},{k:'m200',n:'Noční hlídka',s:'shoo',v:200},
   {k:'t2',n:'Dobyvatelé věží',s:'tower',v:2},{k:'t4',n:'Páni věží',s:'tower',v:4},{k:'b100',n:'Hezčí než pohlednice',s:'beauty',v:100},{k:'b400',n:'Ráj na zemi',s:'beauty',v:400},
-  {k:'f20',n:'Dobrý úlovek',s:'fish',v:20},{k:'s25',n:'Sehraná dvojka',s:'heart',v:25},{k:'s120',n:'Jedno srdce',s:'heart',v:120},{k:'k30',n:'Pekařské mistrovství',s:'baked',v:30},{k:'all',n:'Celé souostroví',s:'goal',v:25},{k:'c12',n:'Dortoví mistři',s:'cakemax',v:12},{k:'d30',n:'Lovci pokladů',s:'dig',v:30}
+  {k:'f20',n:'Dobrý úlovek',s:'fish',v:20},{k:'s25',n:'Sehraná dvojka',s:'heart',v:25},{k:'s120',n:'Jedno srdce',s:'heart',v:120},{k:'k30',n:'Pekařské mistrovství',s:'baked',v:30},{k:'all',n:'Celé souostroví',s:'goal',v:25},{k:'c12',n:'Dortoví mistři',s:'cakemax',v:12},{k:'d30',n:'Lovci pokladů',s:'dig',v:30},{k:'p30',n:'Mazlíci',s:'hlad',v:30},{k:'v5',n:'Ostrovní pošta',s:'vzkaz',v:5}
 ];
 export function season(d=new Date()){const m=d.getMonth()+1,day=d.getDate();const s=m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';return{s,xmas:(m===12)||(m===1&&day<=6)}}
 
@@ -105,4 +105,9 @@ for(const k in ISLANDS)ISLANDS[k].plots=ISLANDS[k].plots.map(([a,b])=>[Math.roun
 export const NOTES=['Dnes si dejte k večeři něco dobrého.','Obejmi parťáka. Hned teď.','Kdo najde láhev, dostane pusu.','Zítra bude hezky, i kdyby pršelo.','Nejlepší farma je ta společná.','Slepice vás tajně obdivují.','Zasmějte se spolu aspoň třikrát denně.','Mrkev je zdravá. Čokoláda taky, trochu.','Vzpomeňte si na svůj první společný výlet.','Naplánujte si spolu něco malého na víkend.','Ten druhý má dnes právo vybrat film.','Mýval vzkazuje, že se polepší. Lže.','Řekni druhému jednu věc, kterou na něm máš rád.','Na světě je málo tak dobrých týmů.','Kdo prohraje kámen nůžky papír, vaří čaj.','Moře pozdravuje.','Tahle láhev plavala tři týdny kvůli vám dvěma.','Dneska jste spolu skvělí. Včera taky.'];
 for(const k in ISLANDS)ISLANDS[k].ak||=ISLANDS[k].n;
 export const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
+export const PETS={kurnik:['Pipka','Kvokna','Bohdana'],chlev:['Stračena','Malina'],vcelin:['Bzučka','Mája','Žihadlo'],ovcin:['Beruška','Vločka','Kudrna']};
+/* sváteční dny: dárek dne je trojnásobný a k tomu ohňostroj */
+export const holiday=(d=new Date())=>({'12-24':['Šťastné a veselé!','Pod stromečkem je velký dárek'],'12-25':['Veselé Vánoce!','Pod stromečkem je velký dárek'],'12-26':['Veselého Štěpána!','Pod stromečkem je velký dárek'],'12-31':['Hezkého Silvestra!','Dneska bude ohňostroj'],'1-1':['Šťastný nový rok!','Ať vám ostrov kvete'],'2-14':['Krásného Valentýna!','Ostrov je dneska zamilovaný'],'5-1':['První máj!','Dneska se patří pusa']})[(d.getMonth()+1)+'-'+d.getDate()]||null;
+export const starCost=n=>Math.min(3000,1300+n*150);
+export const mmss=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0').replace('.',',');
 export const PRAISE=['Tady je krásně!','Ta mrkev voní!','To jste postavili vy dva?','Přijdu zas!','Moc hezké světýlko.','Tady bych chtěl bydlet.','Slepice mě pozdravila!','Jaký klid…','Vy jste šikulové!','Můžu si to vyfotit?'];

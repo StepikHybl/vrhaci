@@ -1,5 +1,5 @@
 // Svět: moře, ostrovy, farma, zvířata, budovy, ozdoby a pohyb po mapě.
-import {ISLANDS,CROPS,ITEMS,PENS,MAKERS,GOALS,DECO,TAU,rng,NOTES,PRAISE,GUESTS} from './data.js';
+import {ISLANDS,CROPS,ITEMS,PENS,MAKERS,GOALS,DECO,TAU,rng,NOTES,PRAISE,GUESTS,PETS as JMENA,holiday} from './data.js';
 import {put,sprite,withCtx,INK,SE,CREAM} from './art.js';
 import {S,N,P,T,online,mp,mateAn,mateCol,mateName,isHost,live} from './link.js';
 import {V,x,clamp,lerp,ease,back,screen,text,FX,flyTo,bubble,confetti} from './view.js';
@@ -55,7 +55,7 @@ export const wild=id=>{const r=rng(seedOf(id)*3+5),I=ISLANDS[id],o=[],kinds=['ke
 let dc=null;export const decos=()=>dc||=S.keys('d:').map(k=>[k,S.get(k)]).filter(([,v])=>Array.isArray(v)&&DK[v[0]]&&ISLANDS[v[1]]);
 export const dirtyDeco=()=>{dc=null;for(const k in mk)delete mk[k]};const mk={};
 export const beauty=()=>decos().reduce((s,[,v])=>s+DK[v[0]].b,0);
-export function canPlace(isl,tx,ty,skip){const I=ISLANDS[isl];if(!inside(isl,I.x+tx,I.y+ty,I.th==='sand'?.9:1.3))return false;if(I.plots.some(p=>p[0]===tx&&p[1]===ty))return false;
+export function canPlace(isl,tx,ty,skip){const I=ISLANDS[isl];if(!inside(isl,I.x+tx,I.y+ty,I.th==='sand'?.9:1.3))return false;if(isl==='home'&&SE.xmas&&tx===0&&(ty===3||ty===2))return false;if(I.plots.some(p=>p[0]===tx&&p[1]===ty))return false;
   for(const[k,s]of Object.entries(I.spots)){const f=FP[k]||[.7,.6];if(Math.abs(s[0]-tx)<f[0]+.35&&ty>s[1]-f[1]-.35&&ty<s[1]+.75+(k==='molo'?1:0))return false}
   if(I.trees.some(t=>Math.abs(t[1]-tx)<(t[0]==='sopka'?1.7:.6)&&Math.abs(t[2]-ty)<.6))return false;return!decos().some(([k,v])=>k!==skip&&v[1]===isl&&v[2]===tx&&v[3]===ty)}
 
@@ -83,7 +83,7 @@ function water(isl,i){const v=S.get(plotKey(isl,i)),I=ISLANDS[isl],[px,py]=I.plo
 function doPlot(isl,i,first){const p=plot(isl,i),key=isl+i;if(st.swipe.has(key))return;if(!p.c){if(st.act&&st.act!=='sow')return;st.act='sow';sow(isl,i)}else if(p.r){if(st.act&&st.act!=='harv')return;st.act='harv';harvest(isl,i)}else if(!p.w){if(st.act&&st.act!=='water')return;st.act='water';water(isl,i)}else{if(first){const I=ISLANDS[isl],[px,py]=I.plots[i];fx.text((I.x+px)*100,(I.y+py)*100-50,Math.ceil(p.left)+' s',CREAM,28)}return}st.swipe.add(key)}
 function tapAnimal(b,i,a){const q=PENS[b],p=pen(b,i);if(p.r){S.set(`a:${b}:${i}`,q.eat?0:now());gain(q.give,a.x,a.y);S.add('harv',1);snd('pop',i*2);buzz(9);fx.burst(a.x*100,a.y*100-30,7,['#fff','#ffe27a'],{up:1,v:200})}
   else if(p.h){if(S.count(q.eat)<1){fx.text(a.x*100,a.y*100-90,'Chybí '+ITEMS[q.eat].n.toLowerCase(),'#ffb3a0',26);snd('no');return}S.add(q.eat,-1);S.set(`a:${b}:${i}`,now());snd('feed');fx.icon(a.x*100,a.y*100-50,'srdce',2,{s:.3})}
-  else{fx.icon(a.x*100,a.y*100-60,'srdce',1,{s:.34});snd({slepice:'cluck',krava:'moo',ovce:'baa',vcela:'buzz'}[q.a]);st.anim[b+i]=performance.now()}}
+  else{fx.icon(a.x*100,a.y*100-60,'srdce',1,{s:.34});fx.text(a.x*100,a.y*100-105,JMENA[b][i%JMENA[b].length],CREAM,26);S.add('hlad',1);snd({slepice:'cluck',krava:'moo',ovce:'baa',vcela:'buzz'}[q.a]);st.anim[b+i]=performance.now()}}
 function collect(b,X,Y){let n=0;for(let i=0;i<SLOTS;i++){const s=slot(b,i);if(s?.done){S.set(`b:${b}:${i}`,0);gain(s.r.out,X,Y-.6,1,n*.1);S.add('baked',1);n++}}if(n){snd('ding');buzz(12);fx.burst(X*100,Y*100-80,12,['#ffe27a','#fff','#ff8fa3'],{up:1,v:260})}return n}
 export function startBake(b,r){for(let i=0;i<SLOTS;i++)if(!slot(b,i)){for(const k in r.in)if(S.count(k)<r.in[k])return'chybi';for(const k in r.in)S.add(k,-r.in[k]);S.set(`b:${b}:${i}`,[r.out,now()]);return'ok'}return'plno'}
 
@@ -102,10 +102,11 @@ export const shake=n=>{if(!V.calm)st.shake=Math.max(st.shake,n)};
 const bottle=()=>{if(goalN()<2)return null;const b=Math.floor(T()/480000),k='l:'+(b%6);if(S.get(k)===b)return null;const r=rng(b),list=isles(),id=list[Math.floor(r()*list.length)],a=.4+r()*2.200,e=edge(id,a);return{k,b,x:ISLANDS[id].x+e[0]*1.17,y:ISLANDS[id].y+e[1]*1.1+.35,note:NOTES[b%NOTES.length]}};
 
 const GIFT=[1.300,1.500],today=()=>{const d=new Date;return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const STROM=[.3,3.100],MAIL=[-.75,-.35];export const mailOn=()=>S.count('race')>0;
 export const giftOn=()=>online()&&N.sync&&S.count('race')>0&&S.get('g:dar',0)!==today();
 const gm=()=>{const d=today();return[S.get('y:'+S.dev)===d,S.keys('y:').some(k=>k!=='y:'+S.dev&&S.get(k)===d)]};
 function tapGift(){st.anim.gift=performance.now();S.set('y:'+S.dev,today());snd('pop',3);buzz(20);fx.burst(GIFT[0]*100,GIFT[1]*100-40,8,['#ff8fc7','#ffd166'],{v:180});giftCheck();if(giftOn())fx.text(GIFT[0]*100,GIFT[1]*100-120,'Teď '+mateName()+'!','#ffe27a',26)}
-export function giftCheck(){if(giftOn()&&gm().every(Boolean)&&isHost()){S.set('g:dar',today());S.add('mince',25+goalN()*5);const g=goodsNow();for(let i=0;i<3;i++)S.add(g[g.length-1-i]||'mrkev',2)}}
+export function giftCheck(){if(giftOn()&&gm().every(Boolean)&&isHost()){S.set('g:dar',today());S.add('mince',(25+goalN()*5)*(holiday()?3:1));const g=goodsNow();for(let i=0;i<3;i++)S.add(g[g.length-1-i]||'mrkev',2)}}
 /* ---------- návštěvníci: chodí tím víc, čím hezčí ostrovy máte ---------- */
 export const guests=()=>goalN()<3?0:Math.min(5,1+Math.floor(beauty()/45));
 const guestAt=i=>{const t=T()/7000+i*.53,s=Math.floor(t),b=Math.floor(s/14),L=isles().filter(cleared),r0=rng((b*31+i*977)>>>0),id=L[Math.floor(r0()*L.length)],I=ISLANDS[id],h=n=>{const r=rng((n*131+i*577+b)>>>0),a=r()*TAU,e=edge(id,a),m=.25+r()*.42;return[I.x+e[0]*m,I.y+e[1]*m]},a=h(s),c=h(s+1),u=clamp((t-s)*1.6,0,1),e=ease(u);return{x:lerp(a[0],c[0],e),y:lerp(a[1],c[1],e),f:c[0]>=a[0]?1:-1,m:u<1&&u>0,b,k:GUESTS[Math.floor(r0()*GUESTS.length)],tip:S.get('v:'+i)!==b}};
@@ -133,6 +134,8 @@ function tap(tx,ty,d){
   if(cam.z<.5){const id=Object.keys(ISLANDS).find(id=>inside(id,tx,ty,-1.500)&&(owned(id)||goal()?.id===id));if(id){goTo(id);snd('tap')}return}
   const bt=bottle();if(bt&&Math.hypot(bt.x-tx,bt.y-.2-ty)<.7){S.set(bt.k,bt.b);const n=12+goalN()*4;gain('mince',bt.x,bt.y,n);snd('fan');hooks.open('note',{t:bt.note,n});return}
   if(st.edit){const q=decoAt(tx,ty);if(q){hooks.open('deco',q)}return}
+  if(mailOn()&&Math.abs(MAIL[0]-tx)<.4&&ty<MAIL[1]+.5&&ty>MAIL[1]-1.1){st.anim.mail=performance.now();hooks.open('mail');walk(MAIL[0]+.75,MAIL[1]+.5);return}
+  if(SE.xmas&&Math.abs(STROM[0]-tx)<.5&&ty<STROM[1]+.3&&ty>STROM[1]-1.7){st.anim.strom=performance.now();fx.burst(STROM[0]*100,STROM[1]*100-110,16,['#ffd166','#ff5a5f','#5be08a','#5bc8ff','#fff'],{v:200,s:9,r:80,k:'ci'});snd('bell');return}
   if(giftOn()&&Math.hypot(GIFT[0]-tx,GIFT[1]-.4-ty)<.6){tapGift();walk(GIFT[0]+.8,GIFT[1]);return}
   for(let i=0;i<guests();i++){const q=guestAt(i);if(Math.abs(q.x-tx)<.42&&ty<q.y+.35&&ty>q.y-1.1){tapGuest(i,q);return}}
   const h=penHit(tx,ty);if(h){tapAnimal(...h);walk(h[2].x+.6,h[2].y+.1);return}
@@ -210,6 +213,8 @@ export function drawWorld(dt,opt={}){
     if(g.t==='tower'){L.push([gi.y*100+40,()=>towerPic(gi.x*100,gi.y*100+40,t)])}
     L.push([gi.y*100+200,()=>{const b=Math.sin(t*2.500)*7,X=gi.x*100,Y=gi.y*100+(g.t==='tower'?150:40)+b;x.fillStyle=INK;x.beginPath();x.roundRect(X-155,Y-38,310,82,28);x.fill();x.fillStyle=CREAM;x.beginPath();x.roundRect(X-149,Y-32,298,70,23);x.fill();x.font='29px "Titan One",Rubik';x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.fillText(g.n,X,Y-10,280);put(x,'ic:mince',X-30,Y+21,.42);x.font='24px "Titan One",Rubik';x.textAlign='left';x.fillText(g.c,X-12,Y+22)}])}
   const bt=bottle();if(bt)L.push([bt.y*100,()=>{x.save();x.translate(bt.x*100,bt.y*100+Math.sin(t*2)*6);x.rotate(.35+Math.sin(t*1.4)*.12);withCtx(x,({B,rr,F})=>{B(rr(-12,-52,24,50,9),'#a6e8c8',4);B(rr(-6,-68,12,19,3),'#a6e8c8',4);B(rr(-5,-76,10,11,3),'#c98f5c',3);F(rr(-7,-42,14,28,3),'#fff6e4')});x.restore();x.strokeStyle='#ffffff90';x.lineWidth=5;x.beginPath();x.ellipse(bt.x*100,bt.y*100+3,34+Math.sin(t*2)*4,10,0,0,TAU);x.stroke()}]);
+  if(mailOn()&&!lo){const[X,Y]=MAIL,un=st.mail;L.push([Y*100+30,()=>{const w=wob('mail');x.save();x.translate(X*100,Y*100+30);x.rotate(w*.08);put(x,'de:schranka:'+(un?1:0),0,0,.86);x.restore();if(un&&!opt.nobub){const y=Y*100-88+Math.sin(t*3.2)*5;bubble(X*100,y,26);put(x,'ic:dopis',X*100,y,.62)}}])}
+  if(SE.xmas&&!lo){const[X,Y]=STROM;L.push([Y*100+30,()=>{const w=wob('strom');x.save();x.translate(X*100,Y*100+30);x.transform(1,0,-w*.07,1,0,0);put(x,'de:stromek:1',0,0,1.45);for(let i=0;i<14;i++){const u=i/14,r=(1-u)*56,a=i*2.4;x.fillStyle=['#ffe04a','#ff8fc7','#5bc8ff','#fff'][(i+Math.floor(t*2.200))%4];x.beginPath();x.arc(Math.cos(a)*r,-22-u*112+Math.sin(a)*7,4.500,0,TAU);x.fill()}x.restore()}])}
   /* dárek dne: rozbalí se, až na něj ťuknou oba */
   if(giftOn()){const[X,Y]=GIFT,m=gm();L.push([Y*100+30,()=>{const w=wob('gift'),j=Math.max(0,Math.sin(t*5))*7;x.save();x.translate(X*100,Y*100+24-j);x.rotate(w*.12);withCtx(x,({ground,icon})=>{ground(30,9);x.translate(0,-36);x.scale(1.25,1.25);icon('darek')});x.restore();for(const[i,c,on]of[[-1,P.col,m[0]],[1,mateCol(),m[1]]]){x.fillStyle=INK;x.beginPath();x.arc(X*100+i*17,Y*100-86,14,0,TAU);x.fill();x.fillStyle=on?c:'#fff';x.beginPath();x.arc(X*100+i*17,Y*100-86,10,0,TAU);x.fill()}}])}
   /* postavičky */
@@ -242,7 +247,7 @@ function objects(id,I,L,t){
       if(busy&&Math.random()<.1)fx.burst(X+(k==='kuchyne'?-46:46),Y-150,1,['#ffffff'],{up:1,v:60,g:-30,k:'ci',s:26,l:1.4,spread:.6});
       if(SE.xmas&&k!=='molo'&&k!=='nastenka'&&k!=='vcelin'&&k!=='majak'){const hw={stodola:80,chlev:88,ovcin:78,garaz:68}[k]||(k==='kurnik'?52:62),hy={stodola:88,chlev:80,kurnik:66}[k]||74;for(let i=0;i<9;i++){const u=i/8*2-1;x.fillStyle=['#ff5a5f','#ffe04a','#5be08a','#5bc8ff'][(i+Math.floor(t*2.200))%4];x.beginPath();x.arc(X+u*hw,Y-hy+10-Math.abs(u)*2+(1-u*u)*7,5,0,TAU);x.fill()}}
       if(k==='kolotoc')carousel(X,Y,t);
-      if(k==='majak'&&has('slavnost')){x.save();x.globalAlpha=.22+.1*Math.sin(t*3);x.fillStyle='#fff3a0';for(const o of[0,Math.PI]){const a=t*.6+o;x.beginPath();x.moveTo(X,Y-224);x.lineTo(X+Math.cos(a-.12)*900,Y-224+Math.sin(a-.12)*420);x.lineTo(X+Math.cos(a+.12)*900,Y-224+Math.sin(a+.12)*420);x.fill()}x.restore()}
+      if(k==='majak'&&has('slavnost')){x.save();x.globalAlpha=.22+.1*Math.sin(t*3);x.fillStyle='#fff3a0';for(const o of[0,Math.PI]){const a=t*.6+o;x.beginPath();x.moveTo(X,Y-224);x.lineTo(X+Math.cos(a-.12)*900,Y-224+Math.sin(a-.12)*420);x.lineTo(X+Math.cos(a+.12)*900,Y-224+Math.sin(a+.12)*420);x.fill()}x.restore();const n=Math.min(12,S.get('g:star',0)||0);for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.27,r=150+(i%2)*26;put(x,'ic:hvezda',X+Math.sin(a)*r,Y-190-Math.cos(a)*r+Math.sin(t*2+i)*4,.6+.05*Math.sin(t*4+i*2))}}
     }])}
   /* základ příští budovy */
   const g=goal();if(g&&(g.t==='build')&&g.at===id&&cleared(id)){const s=I.spots[g.id],X=ox+s[0]*100,Y=oy+s[1]*100+40;L.push([Y,()=>{x.setLineDash([16,12]);x.strokeStyle='#ffffff';x.lineWidth=6;x.globalAlpha=.75+.2*Math.sin(t*4);x.beginPath();x.roundRect(X-72,Y-62,144,74,18);x.stroke();x.setLineDash([]);x.globalAlpha=.4;put(x,'bl:'+g.id+':0',X,Y,.8);x.globalAlpha=1}])}

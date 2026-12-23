@@ -1,5 +1,5 @@
 // Pravidla hospodářství: objednávky, odměny, nákupy a zápis výsledků.
-import {ITEMS,GOALS,GUESTS,UPG,TRACKS,ISLANDS,PENS,MAKERS,rng,pl} from './data.js';
+import {ITEMS,GOALS,GUESTS,UPG,TRACKS,ISLANDS,PENS,MAKERS,rng,pl,starCost} from './data.js';
 import {S,N,online,isHost} from './link.js';
 import {goalN,goal,has,goodsNow,beauty,cleared,plotKey,recipes} from './world.js';
 export const lead=()=>!online()||(isHost()&&N.sync);
@@ -26,11 +26,12 @@ export const day=()=>S.get('g:day',0)||0;
 /* výsledek zapisuje jen jeden telefon, druhý ho dostane se stavem farmy */
 export const dayTrack=()=>{const t=tracks(),d=new Date;return t.length<2?-1:t[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%t.length]};
 export function commitRace(id,r){
-  const c=cargo(),n=loaded(),all=n===3?1.15:1,mult=[1.5,1.25,1][r.place-1]*(1+.12*upg('korba'))*(1+bonus())*all*(r.k===dayTrack()?1.25:1),pay=Math.round(c*mult),fr=Math.floor((r.fruits+(r.mate||0))/4),h=r.hearts*4;
+  const c=cargo(),n=loaded(),all=n===3?1.15:1,mult=[1.5,1.25,1][r.place-1]*(1+.12*upg('korba'))*(1+bonus())*all*(r.k===dayTrack()?1.25:1),pay=Math.round(c*mult),fr=Math.floor((r.fruits+(r.mate||0))/6),h=r.hearts*4;
   for(let i=0;i<3;i++){const o=order(i);if(o?.l)S.set('o:'+i,genOrder(i,o.n+1))}
   S.add('mince',pay+fr+h);S.add('race',1);if(r.place===1)S.add('win',1);if(n)S.add('order',n);if(r.hearts)S.add('heart',r.hearts);
   const d=S.get('g:diff',0)||0;S.set('g:diff',Math.max(-.05,Math.min(.09,r.place===1?d-.008:d+.025)));S.set('g:day',Math.min(2,day()+1));
-  S.set('q:res',{id,t:'race',p:r.place,c,pay,fr,h,all:n===3?1:0,n})
+  const tk='q:t'+r.k,o=S.get(tk,0)||0,tm=Math.round(r.tm*10)/10,rec=tm>20&&(!o||tm<o)?(o?2:1):0;if(rec)S.set(tk,tm);
+  S.set('q:res',{id,t:'race',p:r.place,c,pay,fr,h,all:n===3?1:0,n,tm,rec})
 }
 export function commitNight(id,r){const q=r.ok/r.n,c=Math.round((14+goalN()*7)*(q>=.9?1.3:q)+4);S.add('mince',c);S.set('g:day',0);S.add('night',1);S.set('q:res',{id,t:'night',ok:r.ok,n:r.n,pay:c})}
 export function commitFish(id,r){const n=Math.ceil(r.n/2);S.add('ryba',n);S.add('fish',r.n);S.set('q:res',{id,t:'fish',n:r.n,got:n})}
@@ -40,6 +41,7 @@ export function commitTower(id,r){const g=goal();if(r.ok&&g&&g.id===r.arg?.g){S.
 export function buyBlock(){const g=goal();if(!g)return null;if(g.at&&!cleared(g.at))return'Nejdřív spolu vykliďte '+ISLANDS[g.at].ak;if(S.count('mince')<g.c)return'Chybí ještě '+pl(g.c-S.count('mince'),'mince','mince','mincí');return''}
 export function commitBuy(a){
   if(a?.up){const u=UPG.find(u=>u.k===a.up),l=upg(a.up);if(u&&l<3&&S.count('mince')>=u.c[l]){S.add('mince',-u.c[l]);S.set('u:up-'+a.up,l+1)}return}
+  if(a?.star){const n=S.get('g:star',0)||0;if(goal()||a.star!==n+1||S.count('mince')<starCost(n))return;S.add('mince',-starCost(n));S.set('g:star',n+1);return}
   const g=goal();if(!g||g.id!==a?.g||g.t==='tower'||buyBlock())return;S.add('mince',-g.c);S.set('g:goal',goalN()+1);S.set('u:'+g.id,1)
 }
 export function starterFarm(){for(let i=0;i<9;i++)S.set(plotKey('home',i),i<6?['mrkev',1,0]:0);S.add('mince',10);[['cesta',-1,0],['cesta',0,0],['cesta',1,0],['cesta',2,0],['cesta',0,-1],['lampa',1,-1],['kvet1',-1,-2],['plot',-3,4],['plot',-2,4],['plot',-1,4],['kvet2',3,1],['lavicka',1,-2]].forEach((d,i)=>S.set('d:start'+i,[d[0],'home',d[1],d[2]]));ensureOrders()}

@@ -3,7 +3,7 @@ import {TRACKS,TAU,rng} from './data.js';
 import {put,sprite,drawCar,drawHead,withCtx,INK,SE,CREAM} from './art.js';
 import {S,P,T,online,mp,live,mateCar,mateName,mateAn,together2} from './link.js';
 import {V,x,clamp,lerp,ease,back,screen,text,FX} from './view.js';
-import {snd,buzz} from './audio.js';
+import {snd,buzz,engine} from './audio.js';
 const SEG=4,ZP=7.5,DRAW=74;
 const w=SE.s==='winter';
 const TH={
@@ -86,6 +86,7 @@ export function raceTick(dt){
   if(!R.fin&&R.z>=R.L){R.fin=t;snd('win');buzz([40,40,80]);msg('Cíl!','#ffe27a')}
   if(mateOn){const[z,mx,v,mt,st,tb,fin,fr,lg,lt,h]=ms;if([z,mx,v,mt].every(Number.isFinite)&&Math.abs(T()-mt)<6000){const pr=z+v*clamp((T()-mt)/1000,-.2,.9);R.mz+=clamp(pr-R.mz,-60,60)*Math.min(1,dt*6)+v*dt*(1-Math.min(1,dt*6));R.mx=lerp(R.mx,clamp(mx,-1.5,1.5),Math.min(1,dt*7));R.mst=lerp(R.mst,st||0,Math.min(1,dt*7));R.mtb=tb;R.mfr=fr|0;R.mh=lerp(R.mh,h||0,Math.min(1,dt*10));if(fin>0)R.mfin=fin/1000}
     if(Number.isInteger(lg)&&R.gates[lg]&&!R['gb'+lg]&&Number.isFinite(lt)){R['gb'+lg]=1;if(Math.abs(lt-R.gates[lg])<2200){R.hearts++;turbo(1.800,'Spolu bránou!');snd('heart');for(let i=0;i<8;i++)fx.icon(V.W/2,V.H*.6,'srdce',1,{r:180,v:260,s:.5})}}}
+  engine(Math.max(0,R.v),R.turbo>0);
   if(T()-last>95){last=T();live({r:[Math.round(R.z*10)/10,Math.round(R.x*100)/100,Math.round(R.v*10)/10,Math.round(T()),Math.round(R.steer*10)/10,R.turbo>0?1:0,R.fin?Math.round(R.fin*1000):0,R.tot,R.lg?.[0]??null,R.lg?.[1]??null,Math.round(R.h*10)/10]})}
   /* konec */
   if(R.fin&&!R.done){const lim=8,other=!R.solo&&together2();if(!other||R.mfin||t-R.fin>lim+4||(R.L-R.mz>0&&t-R.fin>lim)){if(t-R.fin>1.8){R.done=1;const a=R.fin,b=other?(R.mfin||R.fin+lim):R.fin,mn=Math.min(a,b),tm=(mn+Math.min(Math.max(a,b),mn+5))/2;const place=1+R.ai.filter(q=>q.T<tm).length;R.opts.done({place,fruits:R.tot,mate:R.mfr,hearts:R.hearts,tm,k:R.k,gap:R.ai[0].T-tm})}}}

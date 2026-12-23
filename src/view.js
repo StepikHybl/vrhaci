@@ -2,9 +2,9 @@
 import {put,setScale,INK,FONT,CREAM} from './art.js';
 import {TAU} from './data.js';
 export const cv=document.getElementById('c'),x=cv.getContext('2d');
-export const V={W:0,H:0,D:1,t:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+export const V={W:0,H:0,D:1,t:0,cap:2,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
-export function resize(){V.W=cv.clientWidth;V.H=cv.clientHeight;V.D=Math.min(devicePixelRatio||1,2);cv.width=V.W*V.D;cv.height=V.H*V.D;V.ts=Math.min(V.W/7.3,V.H/11);setScale(V.D*V.ts/100)}
+export function resize(){V.W=cv.clientWidth;V.H=cv.clientHeight;V.D=Math.min(devicePixelRatio||1,V.cap);cv.width=V.W*V.D;cv.height=V.H*V.D;V.ts=Math.min(V.W/7.3,V.H/11);setScale(V.D*V.ts/100)}
 export const screen=()=>x.setTransform(V.D,0,0,V.D,0,0);
 export function text(s,px,py,z,c=CREAM,al=1,w=.22,maxW=0){x.globalAlpha=al;x.font=`${z}px ${FONT}`;const m=maxW||V.W*.94;const tw=x.measureText(s).width;if(tw>m){z*=m/tw;x.font=`${z}px ${FONT}`}x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=z*w;x.strokeStyle=INK;x.strokeText(s,px,py+z*.05);x.fillStyle=c;x.fillText(s,px,py);x.globalAlpha=1}
 /* částice v libovolných souřadnicích */

@@ -1,9 +1,9 @@
-let ac=null,sfx=true,mus=true,mg=null,song=null,step=0,nextT=0;
-export const setAudio=(s,m)=>{sfx=s;mus=m;if(mg)mg.gain.value=m?.5:0};
-export function wake(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext);mg=ac.createGain();mg.gain.value=mus?.5:0;mg.connect(ac.destination)}catch{}if(ac&&ac.state!=='running')ac.resume?.().catch?.(()=>{})}
+let ac=null,dst=null,eng=null,sfx=true,mus=true,mg=null,song=null,step=0,nextT=0;
+export const setAudio=(s,m)=>{sfx=s;mus=m;if(mg)mg.gain.value=m?.85:0};
+export function wake(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext);mg=ac.createGain();mg.gain.value=mus?.85:0;dst=ac.createDynamicsCompressor();dst.threshold.value=-14;dst.ratio.value=5;dst.connect(ac.destination);mg.connect(dst)}catch{}if(ac&&ac.state!=='running')ac.resume?.().catch?.(()=>{})}
 const on=()=>ac&&ac.state==='running';
-function tone(f,f2,d,type='triangle',v=.2,at=0,out=null){if(!on()||(!out&&!sfx))return;const t=(out?at:ac.currentTime+at),o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(q).connect(out||ac.destination);o.start(t);o.stop(t+d+.02)}
-let nb=null;function hiss(d,f,v,at=0,out=null,Q=1){if(!on()||(!out&&!sfx))return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=out?at:ac.currentTime+at,s=ac.createBufferSource(),w=ac.createBiquadFilter(),q=ac.createGain();s.buffer=nb;w.type='bandpass';w.Q.value=Q;w.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(w).connect(q).connect(out||ac.destination);s.start(t,Math.random()*.5);s.stop(t+d)}
+function tone(f,f2,d,type='triangle',v=.2,at=0,out=null){if(!on()||(!out&&!sfx))return;const t=(out?at:ac.currentTime+at),o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(q).connect(out||dst);o.start(t);o.stop(t+d+.02)}
+let nb=null;function hiss(d,f,v,at=0,out=null,Q=1){if(!on()||(!out&&!sfx))return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=out?at:ac.currentTime+at,s=ac.createBufferSource(),w=ac.createBiquadFilter(),q=ac.createGain();s.buffer=nb;w.type='bandpass';w.Q.value=Q;w.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(w).connect(q).connect(out||dst);s.start(t,Math.random()*.5);s.stop(t+d)}
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24],hz=n=>261.63*2**(n/12);
 const seq=(a,d,ty,v,g)=>a.forEach((n,i)=>tone(hz(n),hz(n),d,ty,v,i*g));
 export function snd(k,p=0){
@@ -15,7 +15,7 @@ export function snd(k,p=0){
     case'coin':tone(988,988,.07,'square',.05);tone(1319,1319,.16,'square',.05,.06);break;
     case'coins':for(let i=0;i<7;i++)tone(988+i*70,988+i*70,.08,'square',.035,i*.055);break;
     case'feed':hiss(.06,1500,.2);hiss(.06,1200,.2,.1);tone(400,500,.08,'triangle',.14,.16);break;
-    case'ding':seq([12,19],.25,'sine',.2,.09);break;case'heart':seq([7,12,16],.18,'sine',.16,.07);break;
+    case'bell':seq([24,28,31,36],.35,'sine',.1,.08);break;case'ding':seq([12,19],.25,'sine',.2,.09);break;case'heart':seq([7,12,16],.18,'sine',.16,.07);break;
     case'build':for(let i=0;i<4;i++){hiss(.07,700,.4,i*.16);tone(180,120,.07,'square',.08,i*.16)}seq([0,4,7,12].map(n=>n+12),.2,'triangle',.18,.09);break;
     case'rise':tone(90,320,1.3,'sine',.3);hiss(1.4,500,.4);break;case'fan':[[0,0],[0,.12],[0,.24],[4,.36],[7,.5],[12,.68]].forEach(([n,t])=>{tone(hz(n),hz(n),.28,'triangle',.2,t);tone(hz(n+7),hz(n+7),.28,'triangle',.1,t)});break;
     case'chop':hiss(.07,600+p*200,.4);tone(170+p*40,90,.09,'triangle',.3);break;case'rock':hiss(.08,300,.5);tone(120,70,.1,'square',.1);break;
@@ -38,5 +38,9 @@ const SONGS={
 };
 export function music(k){if(song===k)return;song=k;step=0;nextT=0}
 setInterval(()=>{if(!on()||!song||!mus||document.hidden)return;const s=SONGS[song],d=60/s.b/2;if(nextT<ac.currentTime-.2)nextT=ac.currentTime+.06;
-  while(nextT<ac.currentTime+.25){const c=s.ch[Math.floor(step/16)%4],i=step%16,m=s.m[step%64];if(m>=0)tone(hz(m),hz(m),d*(s.pz?1.4:2.4),s.w,s.v,nextT,mg);if(i%8===0)tone(hz(c[0]-24),hz(c[0]-24),d*3,'triangle',.13,nextT,mg);if(s.drum&&i%8===4)tone(hz(c[0]-12),hz(c[0]-12),d*1.5,'triangle',.1,nextT,mg);if(i%4===2)for(const n of c)tone(hz(n),hz(n),d*1.6,'sine',.026,nextT,mg);if(s.drum){if(i%4===0)tone(110,45,.12,'sine',.22,nextT,mg);if(i%4===2)hiss(.05,6000,.05,nextT,mg);if(i%8===4)hiss(.09,1800,.12,nextT,mg)}step++;nextT+=d}},80);
+  while(nextT<ac.currentTime+.25){const c=s.ch[Math.floor(step/16)%4],i=step%16,ps=(step>>6)%4,m=s.m[step%64];/* čtyři průchody: melodie, znovu, jen rozložené akordy, melodie ve dvojhlase */if(ps!==2){if(m>=0){tone(hz(m),hz(m),d*(s.pz?1.4:2.4),s.w,s.v,nextT,mg);if(ps===3)tone(hz(m-12),hz(m-12),d*2,'triangle',s.v*.7,nextT,mg)}}else{const n=c[[0,1,2,1][i%4]]+12;tone(hz(n),hz(n),d*1.8,'sine',s.v*.7,nextT,mg)}if(i%8===0)tone(hz(c[0]-24),hz(c[0]-24),d*3,'triangle',.13,nextT,mg);if(s.drum&&i%8===4)tone(hz(c[0]-12),hz(c[0]-12),d*1.5,'triangle',.1,nextT,mg);if(i%4===2)for(const n of c)tone(hz(n),hz(n),d*1.6,'sine',.026,nextT,mg);if(s.drum){if(i%4===0)tone(110,45,.12,'sine',.22,nextT,mg);if(i%4===2)hiss(.05,6000,.05,nextT,mg);if(i%8===4)hiss(.09,1800,.12,nextT,mg)}step++;nextT+=d}},80);
 let vib=true;export const setVib=v=>{vib=v};export function buzz(p){if(vib)try{navigator.vibrate?.(p)}catch{}}
+
+/* tichý motor podle rychlosti */
+export function engine(v,t){if(!on())return;if(!eng){const a=ac.createOscillator(),b=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();a.type='sawtooth';b.type='triangle';f.type='lowpass';f.frequency.value=420;g.gain.value=0;a.connect(f);b.connect(f);f.connect(g).connect(dst);a.start();b.start();eng={a,b,g,f}}const n=ac.currentTime,h=52+v*2.1+(t?26:0);eng.a.frequency.setTargetAtTime(h,n,.09);eng.b.frequency.setTargetAtTime(h*1.505,n,.09);eng.f.frequency.setTargetAtTime(t?900:420,n,.1);eng.g.gain.setTargetAtTime(sfx&&v>0?.035+.0006*v:0,n,.08)}
+export function engineOff(){if(eng&&ac)eng.g.gain.setTargetAtTime(0,ac.currentTime,.06)}
