@@ -15,7 +15,7 @@ export function snd(k,p=0){
     case'coin':tone(988,988,.07,'square',.05);tone(1319,1319,.16,'square',.05,.06);break;
     case'coins':for(let i=0;i<7;i++)tone(988+i*70,988+i*70,.08,'square',.035,i*.055);break;
     case'feed':hiss(.06,1500,.2);hiss(.06,1200,.2,.1);tone(400,500,.08,'triangle',.14,.16);break;
-    case'bell':seq([24,28,31,36],.35,'sine',.1,.08);break;case'ding':seq([12,19],.25,'sine',.2,.09);break;case'heart':seq([7,12,16],.18,'sine',.16,.07);break;
+    case'haf':for(const d of[0,.17]){tone(420,240,.09,'square',.09,d);hiss(.07,700,.16,d)}break;case'mnau':tone(520,820,.14,'triangle',.16);tone(820,480,.26,'triangle',.15,.13);break;case'pff':hiss(.3,1400,.2);tone(300,520,.2,'sine',.13);break;case'throw':hiss(.12,1900,.14);tone(500,900,.1,'sine',.12);break;case'hit':tone(260,90,.16,'square',.13);hiss(.12,900,.24);break;case'swap':seq([7,12,7,12,19],.12,'square',.09,.07);break;case'bell':seq([24,28,31,36],.35,'sine',.1,.08);break;case'ding':seq([12,19],.25,'sine',.2,.09);break;case'heart':seq([7,12,16],.18,'sine',.16,.07);break;
     case'build':for(let i=0;i<4;i++){hiss(.07,700,.4,i*.16);tone(180,120,.07,'square',.08,i*.16)}seq([0,4,7,12].map(n=>n+12),.2,'triangle',.18,.09);break;
     case'rise':tone(90,320,1.3,'sine',.3);hiss(1.4,500,.4);break;case'fan':[[0,0],[0,.12],[0,.24],[4,.36],[7,.5],[12,.68]].forEach(([n,t])=>{tone(hz(n),hz(n),.28,'triangle',.2,t);tone(hz(n+7),hz(n+7),.28,'triangle',.1,t)});break;
     case'chop':hiss(.07,600+p*200,.4);tone(170+p*40,90,.09,'triangle',.3);break;case'rock':hiss(.08,300,.5);tone(120,70,.1,'square',.1);break;

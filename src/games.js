@@ -6,6 +6,8 @@ import {S,P,T,online,mp,live,mateCol,mateName,mateAn,isHost} from './link.js';
 import {V,x,clamp,lerp,ease,back,screen,text,FX,bubble} from './view.js';
 import {drawWorld,cam,st,toW,plot,goalN,shake,hand} from './world.js';
 import {snd,buzz} from './audio.js';
+import {startFog as sf,stopFog,fogDraw,fogDown,fogMove,fogUp} from './mlha.js';
+export {fogState} from './mlha.js';
 export const M={on:null};
 let g=null;const fx=new FX();
 const arr=a=>Array.isArray(a)?a.filter(Number.isFinite).slice(0,90):[];
@@ -14,7 +16,8 @@ const mateHits=()=>online()?arr(mp().mh):[];
 const push=()=>live({mh:g.mine.slice(-90)});
 const top=()=>Math.max(12,V.safe||0);
 const bar=(u,c,label)=>{const w=V.W-120,y=top()+14;x.fillStyle=INK;x.beginPath();x.roundRect(60,y-11,w,22,11);x.fill();x.fillStyle='#ffffff30';x.beginPath();x.roundRect(64,y-7,w-8,14,7);x.fill();x.fillStyle=c;x.beginPath();x.roundRect(64,y-7,Math.max(14,(w-8)*clamp(u,0,1)),14,7);x.fill();if(label)text(label,V.W/2,y+30,20)};
-export function stop(){M.on=null;g=null;live({mh:null,tk:null,fe:null,fc:null});st.locked=false;st.night=false;st.lights=null;cam.min=.3}
+export function startFog(s,d){M.on='fog';g=null;sf(s,d)}
+export function stop(){M.on=null;g=null;stopFog();live({mh:null,tk:null,fe:null,fc:null});st.locked=false;st.night=false;st.lights=null;cam.min=.3}
 const count=t=>{const c=Math.ceil(-t);if(t<0&&c<=3){if(g.cd!==c){g.cd=c;snd('count')}text(String(c),V.W/2,V.H*.4,110,'#ffd166')}};
 
 /* ---------- noční hlídka ---------- */
@@ -161,9 +164,9 @@ function digDraw(dt){const{W,H}=V,t=tsec(),n=solved(),q=g.rd[n%40],G=DG(),c=G.c;
   if(t>DT+.4&&!g.over){g.over=1;g.done({type:'dig',n})}}
 function digDown(sx,sy){const t=tsec();if(t<0||t>DT||t<g.lock||(g.open&&t-g.open.t<.75))return;const G=DG(),i=Math.floor((sx-G.x)/G.c),j=Math.floor((sy-G.y)/G.c);if(i<0||j<0||i>4||j>4)return;const n=solved(),q=g.rd[n%40];if(q.x===i&&q.y===j){g.mine.push(n);push()}else if(!g.holes.includes(i*5+j)){g.holes.push(i*5+j);g.lock=t+1.300;snd('no');buzz(40);fx.burst(sx,sy,12,['#c98f5c','#ffe3a3'],{up:1,v:240})}}
 
-export const gdown=(id,sx,sy)=>{if(!g)return;if(M.on==='night')nightDown(sx,sy);else if(M.on==='tower')towerDown(sx,sy);else if(M.on==='cake')cakeDown();else if(M.on==='dig')digDown(sx,sy);else if(M.on==='fish'){g.dr=true;g.dx=sx;g.dy=sy;g.d0=[...g.me]}};
-export const gmove=(id,sx,sy)=>{if(g&&M.on==='fish'&&g.dr){const A=FA();g.me=[clamp(g.d0[0]+(sx-g.dx)/A.w*1.15,.06,.94),clamp(g.d0[1]+(sy-g.dy)/A.h*1.15,.04,.96)]}};
-export const gup=()=>{if(g)g.dr=false};
-export const gdraw=dt=>{if(M.on==='night')nightDraw(dt);else if(M.on==='tower')towerDraw(dt);else if(M.on==='fish')fishDraw(dt);else if(M.on==='cake')cakeDraw(dt);else if(M.on==='dig')digDraw(dt)};
+export const gdown=(id,sx,sy)=>{if(M.on==='fog'){fogDown(sx,sy);return}if(!g)return;if(M.on==='night')nightDown(sx,sy);else if(M.on==='tower')towerDown(sx,sy);else if(M.on==='cake')cakeDown();else if(M.on==='dig')digDown(sx,sy);else if(M.on==='fish'){g.dr=true;g.dx=sx;g.dy=sy;g.d0=[...g.me]}};
+export const gmove=(id,sx,sy)=>{if(M.on==='fog')fogMove(sx,sy);else if(g&&M.on==='fish'&&g.dr){const A=FA();g.me=[clamp(g.d0[0]+(sx-g.dx)/A.w*1.15,.06,.94),clamp(g.d0[1]+(sy-g.dy)/A.h*1.15,.04,.96)]}};
+export const gup=()=>{if(M.on==='fog')fogUp();if(g)g.dr=false};
+export const gdraw=dt=>{if(M.on==='fog')fogDraw(dt);else if(M.on==='night')nightDraw(dt);else if(M.on==='tower')towerDraw(dt);else if(M.on==='fish')fishDraw(dt);else if(M.on==='cake')cakeDraw(dt);else if(M.on==='dig')digDraw(dt)};
 export const G=()=>g;
 export const debug={state,rPos,phase,geo};

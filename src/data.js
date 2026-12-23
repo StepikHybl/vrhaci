@@ -97,7 +97,7 @@ export const BADGES=[
   {k:'w5',n:'Pět výher',s:'win',v:5},{k:'w20',n:'Dvacet výher',s:'win',v:20},{k:'h100',n:'Zelené prsty',s:'harv',v:100},{k:'h600',n:'Velká sklizeň',s:'harv',v:600},
   {k:'o15',n:'Spolehlivý rozvoz',s:'order',v:15},{k:'o80',n:'Dvorní dodavatelé',s:'order',v:80},{k:'m30',n:'Postrach mývalů',s:'shoo',v:30},{k:'m200',n:'Noční hlídka',s:'shoo',v:200},
   {k:'t2',n:'Dobyvatelé věží',s:'tower',v:2},{k:'t4',n:'Páni věží',s:'tower',v:4},{k:'b100',n:'Hezčí než pohlednice',s:'beauty',v:100},{k:'b400',n:'Ráj na zemi',s:'beauty',v:400},
-  {k:'f20',n:'Dobrý úlovek',s:'fish',v:20},{k:'s25',n:'Sehraná dvojka',s:'heart',v:25},{k:'s120',n:'Jedno srdce',s:'heart',v:120},{k:'k30',n:'Pekařské mistrovství',s:'baked',v:30},{k:'all',n:'Celé souostroví',s:'goal',v:25},{k:'c12',n:'Dortoví mistři',s:'cakemax',v:12},{k:'d30',n:'Lovci pokladů',s:'dig',v:30},{k:'p30',n:'Mazlíci',s:'hlad',v:30},{k:'v5',n:'Ostrovní pošta',s:'vzkaz',v:5}
+  {k:'f20',n:'Dobrý úlovek',s:'fish',v:20},{k:'s25',n:'Sehraná dvojka',s:'heart',v:25},{k:'s120',n:'Jedno srdce',s:'heart',v:120},{k:'k30',n:'Pekařské mistrovství',s:'baked',v:30},{k:'all',n:'Celé souostroví',s:'goal',v:25},{k:'c12',n:'Dortoví mistři',s:'cakemax',v:12},{k:'d30',n:'Lovci pokladů',s:'dig',v:30},{k:'p30',n:'Mazlíci',s:'hlad',v:30},{k:'v5',n:'Ostrovní pošta',s:'vzkaz',v:5},{k:'pe40',n:'Lovci perel',s:'perly',v:40},{k:'sk10',n:'Přátelé skřítků',s:'skritek',v:10},{k:'l100',n:'Nejlepší přítel',s:'laska',v:100},{k:'j5',n:'Posádka',s:'jedno',v:5},{k:'z3',n:'Tři zlaté poháry',s:'pohar1',v:3}
 ];
 export function season(d=new Date()){const m=d.getMonth()+1,day=d.getDate();const s=m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';return{s,xmas:(m===12)||(m===1&&day<=6)}}
 
@@ -109,6 +109,12 @@ export const AK={kurnik:'kurník',pekarna:'pekárnu',garaz:'garáž',molo:'rybá
 export const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
 export const PETS={kurnik:['Pipka','Kvokna','Bohdana'],chlev:['Stračena','Malina'],vcelin:['Bzučka','Mája','Žihadlo'],ovcin:['Beruška','Vločka','Kudrna']};
 /* sváteční dny: dárek dne je trojnásobný a k tomu ohňostroj */
+/* společný mazlíček: tři druhy, roste láskou a s úrovní se učí pomáhat */
+export const PKIND={pes:{n:'Štěně',cs:['#d99a5b','#8a6248','#f4e6d2','#6f6a86'],b:'#fff3e2',nm:['Rex','Fík','Bertík','Žeryk','Rozárka','Max'],fav:'chleb'},kotatko:{n:'Kotě',cs:['#f0a04b','#8d8aa8','#fff','#5a5068'],b:'#fff6ec',nm:['Micka','Mourek','Líza','Kulička','Packa','Tom'],fav:'ryba'},dracek:{n:'Dráček',cs:['#7ccf5f','#6fc7e8','#ff8fc7','#b388ff'],b:'#fff3c4',nm:['Jiskra','Šmak','Plamínek','Mráček','Drobek','Puf'],fav:'jahody'}};
+export const PLV=[0,8,24,55,100];
+export const PSKILL=['Chodí všude s vámi a vozí se v autě','Sklízí pole, na která zapomenete','Sbírá vejce, mléko, med i vlnu','Po sklizni hned znovu zaseje','Vyhrabává poklady'];
+export const PFOOD=['mrkev','jahody','vejce','mleko','ryba','chleb'];
+/* počasí v závodě: 0 slunce, 1 déšť nebo vánice, 2 noc */
 export const holiday=(d=new Date())=>({'12-24':['Šťastné a veselé!','Pod stromečkem je velký dárek'],'12-25':['Veselé Vánoce!','Pod stromečkem je velký dárek'],'12-26':['Veselého Štěpána!','Pod stromečkem je velký dárek'],'12-31':['Hezkého Silvestra!','Dneska bude ohňostroj'],'1-1':['Šťastný nový rok!','Ať vám ostrov kvete'],'2-14':['Krásného Valentýna!','Ostrov je dneska zamilovaný'],'5-1':['První máj!','Dneska se patří pusa']})[(d.getMonth()+1)+'-'+d.getDate()]||null;
 export const starCost=n=>Math.min(3000,1300+n*150);
 export const mmss=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0').replace('.',',');

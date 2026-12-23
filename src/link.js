@@ -5,7 +5,7 @@ import {NAMES,CRITTERS,COLORS} from './data.js';
 export const now=()=>performance.timeOrigin+performance.now();
 const pick=a=>a[Math.floor(Math.random()*a.length)],rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>(b%36).toString(36)).join('');
 export const P=ls.get('profil')||{nm:pick(NAMES),an:pick(CRITTERS),col:pick(COLORS.slice(0,8)),car:{b:0,c:pick(COLORS.slice(0,8)),s:0}};
-export const saveP=()=>{ls.set('profil',P);N.dirty=1};
+export const saveP=()=>{ls.set('profil',P);N.dirty=1};if(!ls.get('profil'))ls.set('profil',P);
 let dev=ls.get('dev');if(!dev){dev=rid(6);ls.set('dev',dev)}
 export const S=new Store(dev);
 export const N={room:null,code:null,mate:null,gone:0,full:false,since:0,off:0,offT:0,rtt:999,live:{},prop:null,yes:null,ses:null,no:null,dirty:0,fid:ls.get('fid'),on:{},sync:false,lastSes:null};
