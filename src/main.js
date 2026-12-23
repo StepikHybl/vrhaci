@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import {ITEMS,GOALS,ISLANDS,TRACKS,DECO,CRITTERS,CRNAME,COLORS,STICKERS,UPG,BADGES,NAMES,PENS,MAKERS,CROPS,pl,holiday,starCost,mmss} from './data.js';
+import {ITEMS,GOALS,ISLANDS,TRACKS,DECO,CRITTERS,CRNAME,COLORS,STICKERS,UPG,BADGES,NAMES,PENS,MAKERS,CROPS,pl,holiday,starCost,mmss,AK} from './data.js';
 import * as Post from './vzkaz.js';
 import {iconURL,faceURL,carURL,INK,CREAM,SE,put} from './art.js';
 import * as L from './link.js';
@@ -32,8 +32,8 @@ tap('sx',close);$('sheetbg').addEventListener('click',()=>{if(sheet?.id!=='res')
 const needMate=()=>{openSheet('mate','Tohle jde jen ve dvou',b=>{const c=el('div','res');c.innerHTML=`<div class="h">${`<img alt="" src="${faceURL(P.an)}">`}${ic('ic:srdce')}<img alt="" src="${faceURL('zajic')}" style="opacity:.5"></div><p>Až se připojí parťák, vyrazíte spolu.</p>`;c.append(btn('Pozvat parťáka','',()=>{close();toLobby()}));b.append(c)})};
 const together=(type,arg)=>{if(!online()){needMate();return}if(N.prop)return;L.propose(type,arg);close();uiWait()};
 const PANEL={
-  orders(){openSheet('orders','Objednávky',b=>{F.ensureOrders();for(let i=0;i<3;i++){const o=F.order(i);if(!o)continue;const c=el('div','card'+(o.l?' done':''));c.innerHTML=`<div class="h"><img alt="" src="${faceURL(o.w in{prase:1,mys:1,sova:1,jezek:1,vlk:1,jezevec:1}?o.w:'prase')}"><div class="need">${o.g.map(([k,q])=>`<span class="${o.l||S.count(k)>=q?'ok':''}">${ic('ic:'+k,64)}${o.l?q:Math.min(S.count(k),q)+'/'+q}</span>`).join('')}</div></div>`;const f=el('div','f',coin(o.r));if(o.l)f.append(el('b',null,'Naloženo'));else{const g=el('div','need');const sw=btn('Jinou','alt sm',()=>{F.swapOrder(i);snd('tap');refresh()});const go=btn('Naložit','gr sm',e=>{const r=e.getBoundingClientRect();if(F.loadOrder(i)){snd('ding');buzz(20);for(const[k]of o.g)flyTo(k,r.left,r.top,$('brace'));refresh();F.loaded()===3&&toast('Plné auto! Za všechny tři je bonus 15 %')}else snd('no')});go.disabled=!F.canLoad(o);g.append(sw,go);f.append(g)}c.append(f);b.append(c)}
-    const n=F.loaded();if(n)b.append(btn(`Vyrazit na trh ${n===3?'(+15 %)':''}`,'',()=>PANEL.race()))})},
+  orders(){openSheet('orders','Objednávky',b=>{F.ensureOrders();for(let i=0;i<3;i++){const o=F.order(i);if(!o)continue;const c=el('div','card'+(o.l?' done':''));c.innerHTML=`<div class="h"><img alt="" src="${faceURL(o.w in{prase:1,mys:1,sova:1,jezek:1,vlk:1,jezevec:1}?o.w:'prase')}"><div class="need">${o.g.map(([k,q])=>`<span class="${o.l||S.count(k)>=q?'ok':''}">${ic('ic:'+k,64)}${o.l?q:Math.min(S.count(k),q)+'/'+q}</span>`).join('')}</div></div>`;const f=el('div','f',coin(o.r));if(o.l)f.append(el('b',null,'Naloženo'));else{const g=el('div','need');const sw=btn('Jinou','alt sm',()=>{F.swapOrder(i);snd('tap');refresh()});const go=btn('Naložit','gr sm',e=>{const r=e.getBoundingClientRect();if(F.loadOrder(i)){snd('ding');buzz(20);for(const[k]of o.g)flyTo(k,r.left,r.top,$('brace'));refresh();F.loaded()===3&&toast('Plné auto! Za všechny tři je bonus 15 %')}else snd('no')});go.disabled=!F.canLoad(o);g.append(sw,go);f.append(g)}c.append(f);[...c.querySelectorAll('.need')[0].children].forEach((e,j)=>{const[k,q]=o.g[j];if(o.l||S.count(k)>=q)return;e.setAttribute('role','button');e.setAttribute('aria-label','Kde se bere '+ITEMS[k].n);e.classList.add('src');e.addEventListener('click',()=>{wake();snd('tap');close();toast(W.goSource(k),4200)})});b.append(c)}
+    const n=F.loaded();if(!n)b.append(el('p',null,'Ťukni na zboží, které chybí, a ukážu ti, kde se bere.'));if(n)b.append(btn(`Vyrazit na trh ${n===3?'(+15 %)':''}`,'',()=>PANEL.race()))})},
   race(){openSheet('race','Závod na trh',b=>{const n=F.loaded(),c=F.cargo();const cars=el('div','h');cars.style.justifyContent='center';cars.innerHTML=`<img alt="" style="width:112px;height:112px" src="${carURL({...P.car,a:P.an},200)}">`+(online()?`<img alt="" style="width:112px;height:112px" src="${carURL(mateCar(),200)}">`:'');b.append(cars);
     b.append(el('div','f',`<b>${n?'Náklad: '+pl(n,'objednávka','objednávky','objednávek'):'Auta jedou prázdná'}</b>${c?coin(c):''}`));let sel=ls.get('trat',0);const tr=F.tracks();if(!tr.includes(sel))sel=0;const g=el('div','grid');for(const k of tr){const t=el('button','it'+(k===sel?' on':''),ic(['ic:mrkev','de:slunecnik','nat:borovice','nat:kra','nat:balvan','de:dynka:1','nat:sopka','de:duha'][k])+esc(TRACKS[k].n)+(S.get('q:t'+k)?`<span>rekord ${mmss(S.get('q:t'+k))}</span>`:'')+(k===F.dayTrack()?'<span style="background:#ffe27a;border-radius:8px;padding:1px 6px;white-space:nowrap;font-size:11px">Dnes +25 %</span>':''));t.onclick=()=>{ls.set('trat',k);snd('tap');refresh()};g.append(t)}b.append(g);
     if(online())b.append(btn(n?'Vyrazit spolu':'Zajet si jen tak','',()=>together('race',{k:sel})));else{b.append(btn('Zkušební jízda','',()=>{close();begin({id:'solo',type:'race',arg:{k:sel},start:T()+400,seed:Math.random()*1e6|0,solo:1})}));b.append(el('p',null,'Objednávky se rozvážejí jen ve dvou. Sám si můžeš trať vyzkoušet.'))}})},
@@ -60,7 +60,7 @@ const PANEL={
     if(!online())b.append(btn('Připojit parťáka','',()=>{close();toLobby()}));for(const[k,n]of[['s','Zvuky'],['m','Hudba'],['v','Vibrace']]){const r=el('div','set','<span>'+n+'</span>');r.append(btn(A[k]?'Zapnuto':'Vypnuto',(A[k]?'gr':'alt')+' sm',()=>{A[k]=A[k]?0:1;ls.set('zvuk',A);setAudio(A.s,A.m);setVib(!!A.v);refresh()}));b.append(r)}
     const e=el('div','sw');['srdce','hvezda','mrkev','jahody'].forEach((k,i)=>{const q=el('button','',ic('ic:'+k,64));q.setAttribute('aria-label','Zamávat');q.onclick=()=>{close();W.emote(i+1)};e.append(q)});b.append(el('b',null,'Ukaž parťákovi'),e);
     b.append(btn('Změnit postavičku','alt',()=>{close();toMenu()}));b.append(btn('Záloha ostrova','alt',PANEL.backup))})},
-  backup(){openSheet('bk','Záloha ostrova',b=>{sheet&&(sheet.still=1);b.append(el('p',null,'Ostrov je uložený v obou telefonech. Pro jistotu si ho můžeš zkopírovat jako text, nebo ho z textu obnovit.'));const t=el('textarea');t.id='bktext';t.setAttribute('aria-label','Text zálohy');b.append(t,btn('Zkopírovat zálohu','',async()=>{t.value=btoa(unescape(encodeURIComponent(JSON.stringify({fid:N.fid,d:S.dump()}))));try{await navigator.clipboard.writeText(t.value);toast('Zkopírováno')}catch{t.select();toast('Zkopíruj text z políčka')}}),btn('Obnovit z textu','alt',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!o.fid||!Array.isArray(o.d))throw 0;ls.set('zaloha',{fid:N.fid,d:S.dump()});N.fid=o.fid;S.load(o.d);L.save();toast('Ostrov je obnovený');close()}catch{toast('Tohle není platná záloha')}}))});sheet.still=1}
+  backup(){openSheet('bk','Záloha ostrova',b=>{sheet&&(sheet.still=1);b.append(el('p',null,'Ostrov je uložený v obou telefonech. Pro jistotu si ho můžeš zkopírovat jako text, nebo ho z textu obnovit.'));const t=el('textarea');t.id='bktext';t.setAttribute('aria-label','Text zálohy');b.append(t,btn('Zkopírovat zálohu','',async()=>{t.value=btoa(unescape(encodeURIComponent(JSON.stringify({fid:N.fid,d:S.dump()}))));try{await navigator.clipboard.writeText(t.value);toast('Zkopírováno')}catch{t.select();toast('Zkopíruj text z políčka')}}),btn('Obnovit z textu','alt',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!o.fid||!Array.isArray(o.d))throw 0;ls.set('zaloha',{fid:N.fid,d:S.dump()});if(o.fid===N.fid)S.restore(o.d);else{L.leave();ls.set('par',null);N.fid=o.fid;S.load(o.d)}L.save();W.clearPics();W.dirtyDeco();hc='';toast('Ostrov je obnovený');close()}catch{toast('Tohle není platná záloha')}}))});sheet.still=1}
 };
 const stars=()=>S.get('g:star',0)||0;
 const stat=s=>s==='cakemax'?S.get('g:cake',0)||0:s==='beauty'?W.beauty():s==='goal'?goalN():S.count(s);
@@ -71,8 +71,8 @@ let hc='',shownCoins=null;
 function hud(){
   const w=scene==='world';$('hud').hidden=!w;if(!w)return;const g=goal(),c=S.count('mince');if(shownCoins==null)shownCoins=c;shownCoins+=(c-shownCoins)*.25;if(Math.abs(c-shownCoins)<1)shownCoins=c;const sc=String(Math.round(shownCoins));if($('ncoins').textContent!==sc)$('ncoins').textContent=sc;
   const cr=W.crops(),can=[0,1,2].filter(i=>F.canLoad(F.order(i))).length,ld=F.loaded(),nt=F.day()===2&&has('kurnik');
-  const gc=g?g.c:starCost(stars()),k=[g?.id,stars(),c>=gc,Math.round(clamp(c/gc,0,1)*50),online(),!!N.gone,mateAn(),cr.join(),st.seed,can,ld,nt,st.edit,!!st.ghost,F.buyBlock()===''].join('|');if(k===hc)return;hc=k;
-  $('gname').textContent=g?g.n:(stars()+1)+'. hvězda';$('gname').style.fontSize=$('gname').textContent.length>12?'11.5px':'';$('gic').innerHTML=`<img alt="" src="${g?goalPic(g):iconURL('ic:hvezda')}">`;$('gbar').style.width=clamp(c/gc,0,1)*100+'%';$('bgoal').classList.toggle('ok',g?F.buyBlock()==='':c>=gc);
+  const gc=g?g.c:starCost(stars()),k=[g?.id,stars(),Math.min(c,gc),online(),!!N.gone,mateAn(),cr.join(),st.seed,can,ld,nt,st.edit,!!st.ghost,F.buyBlock()===''].join('|');if(k===hc)return;hc=k;
+  $('gname').textContent=g?g.n:(stars()+1)+'. hvězda';$('gname').style.fontSize=$('gname').textContent.length>12?'11.5px':'';$('gic').innerHTML=`<img alt="" src="${g?goalPic(g):iconURL('ic:hvezda')}">`;$('gbar').style.width=clamp(c/gc,0,1)*100+'%';$('gnum').textContent=c>=gc?'Máte dost!':c+' / '+gc;$('bgoal').classList.toggle('ok',g?F.buyBlock()==='':c>=gc);
   $('mface').src=faceURL(online()?mateAn():P.an);$('mdot').className=N.mate?(N.gone?'gone':'on'):'';
   const e=$('borders').querySelector('em');e.hidden=!(can||ld);e.textContent=ld?ld+'/3':can;e.style.background=ld?'#6fcf6a':'';
   $('bnight').hidden=!nt||st.edit;$('hud').classList.toggle('edit',st.edit);$('nav').hidden=st.edit;$('seeds').hidden=st.edit;$('ghostbar').hidden=!st.edit;$('gput').hidden=!st.ghost;$('gfoto').hidden=!!st.ghost;$('gput').textContent=st.ghost?.from?'Přesunout':'Postavit';
@@ -94,49 +94,55 @@ function guide(){
   else if(has('kurnik')&&!S.count('vejce')&&R('race')<3&&[0,1,2].some(i=>W.pen('kurnik',i).h)&&R('mrkev')){t='Slepice mají hlad, ťukni na ně';const s=W.spotPos('kurnik');h=[[s[0],s[1]+.6]]}
   else if(F.day()===2&&has('kurnik')&&!R('night')){t='Stmívá se! Mývalové míří na pole';p='bnight'}
   else{const wl=W.isles().find(i=>!W.cleared(i));if(wl){t='Vykliďte '+ISLANDS[wl].ak+' ťukáním';if(Math.hypot(cam.x-ISLANDS[wl].x,cam.y-ISLANDS[wl].y)>7)t='Jeďte na mapu: '+ISLANDS[wl].n+' čeká na vyklizení'}
-    else if(performance.now()<tipUntil)t=tipKey}
+    else if(performance.now()<tipUntil)t=tipKey;
+    else if(goal()&&F.buyBlock()===''){const g=goal();t='Máte na '+(AK[g.id]||ISLANDS[g.id].ak)+'!';p='bgoal'}
+    else if(F.loaded()===3){t=online()?'Auto je plné, vyrazte na trh!':'Auto je plné a čeká na parťáka';p='brace'}
+    else if([0,1,2].some(i=>F.canLoad(F.order(i)))){t='Něco už můžete naložit';p='borders'}}
   tipset(t,p);if(h){st.hint={x:h[0][0],y:h[0][1],x2:h[1]?.[0],y2:h[1]?.[1]}}
 }
 let pulse=null;function tipset(t,p){const e=$('tip');if(e.hidden!==!t)e.hidden=!t;if(t&&e.textContent!==t)e.textContent=t;if(p!==pulse){for(const q of document.querySelectorAll('.pulse'))q.classList.remove('pulse');if(p)$(p).classList.add('pulse');pulse=p}}
 
 /* ---------- návrhy druhého hráče ---------- */
-function askText(q){const n=mateName(),g=goal();switch(q.type){case'race':return[`${n} chce na závod`,TRACKS[q.arg?.k]?.n||'Polní cesta','Jdeme!'];case'night':return['Noční hlídka?','Mývalové se plíží k mrkvím','Do toho!'];case'fish':return['Jdeme na ryby?','Společná síť, dvě loďky','Vyplout!'];case'cake':return['Upečeme obří dort?','Střídáte se po patrech','Jasně!'];case'dig':return['Jdeme hledat poklad?','Každý zná půlku mapy','Kopeme!'];case'tower':return['Dobudeme věž?',(g?.n||'')+' je plná mývalů','Na ně!'];case'buy':if(q.arg?.star)return['Rozsvítíme hvězdu?',starCost(q.arg.star-1)+' mincí','Rozsvítit!'];if(q.arg?.up){const u=UPG.find(u=>u.k===q.arg.up);return[`Vylepšíme ${u?.n||'auto'}?`,u?`${u.c[F.upg(u.k)]} mincí`:'','Jasně!']}return[`${g?.t==='isle'?'Objevíme':'Postavíme'}: ${g?.n||''}?`,`${g?.c||0} mincí`,'Jasně!']}return['Jdeme?','','Jo!']}
-function uiAsk(q){prop=q;const busy=scene!=='world';if(!q||busy){$('ask').hidden=true;return}const[a,b,c]=askText(q);$('qface').src=faceURL(mateAn());$('qt').textContent=a;$('qs').textContent=b;$('qyes').textContent=c;$('ask').hidden=false;snd('join');buzz([20,50,20])}
-function uiWait(){$('wait').hidden=!N.prop;if(N.prop)$('wt').textContent=`Čekám, až to ${mateName()} potvrdí`}
-tap('qyes',()=>{if(prop){L.accept(prop.id);$('ask').hidden=true;toast('Jdeme na to!')}});tap('qno',()=>{if(prop)L.refuse(prop.id);$('ask').hidden=true});tap('wx',()=>{L.cancelProp();uiWait()});
+function askText(q){const n=mateName(),g=goal();switch(q.type){case'race':return[`${n} chce na závod`,TRACKS[q.arg?.k]?.n||'Polní cesta','Jdeme!'];case'night':return['Noční hlídka?','Mývalové se plíží k mrkvím','Do toho!'];case'fish':return['Jdeme na ryby?','Společná síť, dvě loďky','Vyplout!'];case'cake':return['Upečeme obří dort?','Střídáte se po patrech','Jasně!'];case'dig':return['Jdeme hledat poklad?','Každý zná půlku mapy','Kopeme!'];case'tower':return['Dobudeme věž?',(g?.n||'')+' je plná mývalů','Na ně!'];case'buy':if(q.arg?.star)return['Rozsvítíme hvězdu?',starCost(q.arg.star-1)+' mincí','Rozsvítit!'];if(q.arg?.up){const u=UPG.find(u=>u.k===q.arg.up);return[`Vylepšíme ${u?.ak||'auto'}?`,u?`${u.c[F.upg(u.k)]} mincí`:'','Jasně!']}return[`${g?.t==='isle'?'Objevíme':'Postavíme'}: ${g?.n||''}?`,`${g?.c||0} mincí`,'Jasně!']}return['Jdeme?','','Jo!']}
+function uiAsk(q){if(q&&L.same(N.prop,q))q=null;prop=q;const busy=scene!=='world';if(!q||busy){$('ask').hidden=true;uiWait();return}const[a,b,c]=askText(q);$('qface').src=faceURL(mateAn());$('qt').textContent=a;$('qs').textContent=b;$('qyes').textContent=c;$('ask').hidden=false;uiWait();snd('join');buzz([20,50,20])}
+function uiWait(){$('wait').hidden=!N.prop||!$('ask').hidden;if(N.prop)$('wt').textContent=`Čekám, až to ${mateName()} potvrdí`}
+tap('qyes',()=>{if(prop){L.accept(prop.id);$('ask').hidden=true;toast('Jdeme na to!')}});tap('qno',()=>{if(prop)L.refuse(prop.id);$('ask').hidden=true;uiWait()});tap('wx',()=>{L.cancelProp();uiWait()});
 
 /* ---------- společné akce ---------- */
 function begin(s){
   if(!s||typeof s!=='object')return;$('wait').hidden=$('ask').hidden=true;prop=null;
   if(s.type==='buy'){if(isHost()&&N.sync)F.commitBuy(s.arg);return}
   if(T()-s.start>9000||scene!=='world')return;
-  ses=s;s.t0=performance.now();s.apart=0;L.live({sid:s.solo?null:s.id});close();opened=0;st.edit=false;st.ghost=null;$('bexit').hidden=false;st.lastRes=null;
+  L.holdClock(false);ses=s;L.holdClock(!s.solo);s.t0=performance.now();s.apart=0;L.live({sid:s.solo?null:s.id});close();opened=0;st.edit=false;st.ghost=null;$('bexit').hidden=false;$('bhonk').hidden=!(s.type==='race'&&!s.solo);st.lastRes=null;
   if(s.type==='race'){const k=F.tracks().includes(s.arg?.k)||s.solo?s.arg?.k|0:0;setScene('race');startRace({...s,arg:{k}},{solo:s.solo,host:isHost(),up:F.ups(),diff:S.get('g:diff',0)||0,done:finish});music('race')}
   else{const f={cake:GM.startCake,dig:GM.startDig,night:GM.startNight,tower:GM.startTower,fish:GM.startFish}[s.type];if(!f)return;setScene('game');f(s,finish);music(s.type==='night'||s.type==='tower'?'night':'race')}
 }
 function finish(r){
   if(!ses)return;const s=ses;ses.done=1;if(s.solo){const n=Math.floor(r.fruits/2);S.add('mince',n);endScene();result({t:'solo',p:r.place,fr:n});return}
   const f={cake:F.commitCake,dig:F.commitDig,race:F.commitRace,night:F.commitNight,fish:F.commitFish,tower:F.commitTower}[s.type],go=()=>{if(S.get('q:res')?.id!==s.id)f(s.id,r)};
-  if(isHost()||!online())go();
-  s.wait=performance.now();const chk=()=>{if(performance.now()-s.wait>3000&&S.get('q:res')?.id!==s.id&&!L.together2())go();const q=S.get('q:res');if(q?.id===s.id){endScene();result(q)}else if(performance.now()-s.wait>14000){endScene();toast('Výsledek se nepodařilo dopočítat')}else setTimeout(chk,150)};setTimeout(chk,s.type==='race'?100:700)
+  if(isHost())go();
+  s.wait=performance.now();const chk=()=>{if(performance.now()-s.wait>3000&&S.get('q:res')?.id!==s.id&&(!N.mate||(online()&&!L.together2())))go();const q=S.get('q:res');if(q?.id===s.id){endScene();result(q)}else if(performance.now()-s.wait>14000){endScene();toast('Výsledek se nepodařilo dopočítat')}else setTimeout(chk,150)};setTimeout(chk,s.type==='race'?100:700)
 }
-function endScene(){rs.on=false;engineOff();GM.stop();L.live({r:null,sid:null});ses=null;cam.to={x:0,y:.4,z:1};st.locked=false;setScene('world');st.darkTo=F.day()===2?.42:0;$('bexit').hidden=true;music(SE.s==='winter'?'winter':'farm')}
-tap('bexit',()=>{openSheet('quit','Skončit dřív?',b=>{const r=el('div','row');r.style.width='100%';r.append(btn('Hrát dál','gr',close),btn('Odejít','alt',()=>{close();endScene()}));b.append(r)})});
+function endScene(){L.holdClock(false);rs.on=false;engineOff();GM.stop();L.live({r:null,sid:null,hk:null});ses=null;cam.to={x:0,y:.4,z:1};st.locked=false;setScene('world');st.darkTo=F.day()===2?.42:0;$('bexit').hidden=$('bhonk').hidden=true;music(SE.s==='winter'?'winter':'farm')}
+tap('bhonk',()=>{L.live({hk:Math.round(T())});rs.honk?.(1)});tap('bexit',()=>{openSheet('quit','Skončit dřív?',b=>{const r=el('div','row');r.style.width='100%';r.append(btn('Hrát dál','gr',close),btn('Odejít','alt',()=>{close();endScene()}));b.append(r)})});
 function result(q){
   const won=q.p===1||(q.t==='night'&&q.ok/q.n>=.9)||(q.t==='tower'&&q.ok)||(q.t==='fish'&&q.n>=8)||(q.t==='cake'&&(q.rec||q.full))||(q.t==='dig'&&q.n>=6);snd(won?'fan':'ding');if(won){confetti(110);buzz([40,40,40,40,120])}
   if(q.t==='tower'){if(q.ok)return;openSheet('res','Skoro!',b=>{const c=el('div','res');c.innerHTML=`<img alt="" style="width:120px" src="${faceURL('myval',200)}"><p>Král mývalů se tentokrát ubránil. O nic jste nepřišli, zkuste to znovu.</p>`;c.append(btn('Dobře','',close));b.append(c)});return}
   const T1={race:['Vyhráli jste!','Druhé místo!','Třetí místo'][q.p-1],solo:'Zkušební jízda',night:won?'Pole je v bezpečí!':'Noc je za vámi',fish:'Pěkný úlovek!',cake:q.full?'Dokonalý dort!':q.rec?'Nový rekord!':'Pořádný dort!',dig:'Poklady vykopány!'}[q.t];
   openSheet('res',T1,b=>{const c=el('div','res');const row=(a,v)=>v?`<tr><td>${a}</td><td>${v}</td></tr>`:'';
-    c.innerHTML=q.t==='race'?`<div class="pl">${q.p}.</div><table>${q.tm?`<tr><td>${q.rec===2?'Nový rekord trati!':'Váš čas'}</td><td>${mmss(q.tm)}</td></tr>`:''}${row('Náklad',q.c)}${row('Umístění a bonusy',q.pay-q.c)}${row('Ovoce z trati',q.fr)}${row('Společné brány',q.h)}</table>${coin('+'+(q.pay+q.fr+q.h))}`:q.t==='solo'?`<div class="pl">${q.p}.</div>${coin('+'+q.fr)}`:q.t==='night'?`${ic('ic:mesic',160)}<p>Zahnali jste ${q.ok} z ${q.n} mývalů.</p>${coin('+'+q.pay)}`:q.t==='cake'?`${ic('ic:medovnik',160)}<p>${pl(q.n,'patro','patra','pater')}, z toho ${q.pf} úplně přesně.</p>${coin('+'+q.pay)}`:q.t==='dig'?`<img alt="" style="width:190px;height:120px;object-fit:cover;object-position:50% 88%" src="${iconURL('nat:truhla',380)}"><p>Našli jste ${pl(q.n,'poklad','poklady','pokladů')}.</p>${coin('+'+q.pay)}`:`${ic('ic:ryba',160)}<p>Ulovili jste ${pl(q.n,'rybu','ryby','ryb')}, do stodoly jde ${q.got}.</p>`;
-    c.append(btn('Zpět na ostrov','',()=>{close();if(q.t!=='fish')for(let i=0;i<8;i++)flyTo('mince',V.W/2,V.H*.6,$('coins'),()=>snd('coin'),i*.06)}));b.append(c)});sheet.still=1
+    c.innerHTML=q.t==='race'?`<div class="pod"><img alt="" src="${carURL({...P.car,a:P.an},240)}">${online()?`<img alt="" src="${carURL(mateCar(),240)}">`:''}<div class="pl">${q.p}.</div></div><table>${q.tm?`<tr><td>${q.rec===2?'Nový rekord trati!':'Váš čas'}</td><td>${mmss(q.tm)}</td></tr>`:''}${row('Náklad',q.c)}${row('Umístění a bonusy',q.pay-q.c)}${row('Ovoce z trati',q.fr)}${row('Společné brány',q.h)}</table>${coin('+'+(q.pay+q.fr+q.h))}`:q.t==='solo'?`<div class="pl">${q.p}.</div>${coin('+'+q.fr)}`:q.t==='night'?`${ic('ic:mesic',160)}<p>Zahnali jste ${q.ok} z ${q.n} mývalů.</p>${coin('+'+q.pay)}${evening()}`:q.t==='cake'?`${ic('ic:medovnik',160)}<p>${pl(q.n,'patro','patra','pater')}, z toho ${q.pf} úplně přesně.</p>${coin('+'+q.pay)}`:q.t==='dig'?`<img alt="" style="width:190px;height:120px;object-fit:cover;object-position:50% 88%" src="${iconURL('nat:truhla',380)}"><p>Našli jste ${pl(q.n,'poklad','poklady','pokladů')}.</p>${coin('+'+q.pay)}`:`${ic('ic:ryba',160)}<p>Ulovili jste ${pl(q.n,'rybu','ryby','ryb')}, do stodoly jde ${q.got}.</p>`;
+    if(online()&&(q.t==='cake'||q.t==='fish'||q.t==='dig'))c.append(btn('Ještě jednou','gr',()=>{close();together(q.t)}));c.append(btn('Zpět na ostrov','',()=>{close();if(q.t!=='fish')for(let i=0;i<8;i++)flyTo('mince',V.W/2,V.H*.6,$('coins'),()=>snd('coin'),i*.06)}));b.append(c)});sheet.still=1
 }
+/* co jste dneska stihli: počítá se od prvního příchodu na ostrov v daný den */
+function dayStart(){const d=new Date().toDateString(),o=ls.get('den');if(o?.d!==d||o.f!==N.fid)ls.set('den',{d,f:N.fid,race:S.count('race'),harv:S.count('harv'),heart:S.count('heart'),g:goalN()})}
+function evening(){const o=ls.get('den');if(!o||o.f!==N.fid)return'';const r=(a,v)=>v>0?`<tr><td>${a}</td><td>${v}</td></tr>`:'';const h=r('Závodů dnes',S.count('race')-o.race)+r('Sklizeno',S.count('harv')-o.harv)+r('Srdíček za spolupráci',S.count('heart')-o.heart)+r('Nových věcí na ostrově',goalN()-o.g),g=goal();return h?`<table>${h}</table>${g?`<p>Příště: ${g.n}</p>`:''}`:''}
 function party(){fw=performance.now();W.goTo('majak',.75);banner('Celé souostroví je vaše!','Děkujeme za společnou cestu',6000);snd('fan')}
 function fireworks(){const u=performance.now()-fw;if(!fw||u>14000){fw=0;return}st.dark=Math.max(st.dark,.45);if(Math.random()<.055){const X=V.W*(.12+Math.random()*.76),Y=V.H*(.12+Math.random()*.4),c=['#ff6b6b','#ffd166','#7bd389','#4cc9f0','#b388ff','#ff8fc7'];const[tx,ty]=W.toW(X,Y),a=c[Math.random()*6|0];fx.burst(tx*100,ty*100,30,[a,'#fff',a],{v:440,g:170,k:'ci',s:13,l:1.5});snd('fw')}}
 
 /* ---------- reakce na změny stavu ---------- */
 S.on=(k,o,v,by)=>{
   W.onChange(k,o,v,by);const p=k.split(':');
-  if(k[0]==='u'&&v&&o!==v){const id=p[1];if(id.startsWith('up-')){const u=UPG.find(u=>u.k===id.slice(3));if(u&&scene!=='menu'){banner(u.n+' vylepšen!','Úroveň '+v);snd('build')}}
+  if(k[0]==='u'&&v&&o!==v){const id=p[1];if(id.startsWith('up-')){const u=UPG.find(u=>u.k===id.slice(3));if(u&&scene!=='menu'){banner(u.n+' '+u.ok+'!','Úroveň '+v);snd('build')}}
     else if(id.startsWith('clr-')){const i=ISLANDS[id.slice(4)];if(i&&N.sync!==undefined&&scene!=='menu'){banner(i.n+' patří vám!',i.track?'Nová trať: '+TRACKS[i.track].n:'');confetti(120);snd('fan');tipKey=TIPS[id.slice(4)]||'';tipUntil=performance.now()+16000}}
     else{const g=GOALS.find(g=>g.id===id);if(g&&fresh){close();setTimeout(()=>{if(g.t==='isle'||g.t==='tower'){W.riseIsland(id);banner(g.n,g.t==='tower'?'Věž je dobytá!':'Z moře se vynořil nový ostrov');if(g.t==='tower'){confetti(130);snd('fan')}}else{if(g.id==='slavnost'){party()}else{if(g.t==='build')W.goSpot(id);else W.goTo(g.at);st.anim['b'+id]=performance.now();banner(g.n,g.d);confetti(80);snd('build')}}tipKey=TIPS[id]||'';tipUntil=performance.now()+18000},scene==='world'?150:900)}}hc=''}
   if(k==='g:star'&&v>(o||0)){close();fw=performance.now();W.goTo('majak',.75);banner(v+'. hvězda svítí!','',4500);snd('fan')}
@@ -149,7 +155,7 @@ S.on=(k,o,v,by)=>{
 };
 let dirtyUI=0,fresh=false;
 function slowTick(){
-  if(scene==='menu')return;F.ensureOrders();if(N.fid)Post.shareKey();const ml=scene==='world'&&W.mailOn()&&Post.unread()?1:0;if(ml&&!st.mail){snd('ding');toast('Ve schránce je vzkaz!')}if(scene==='world')st.mail=ml;
+  if(scene==='menu')return;F.ensureOrders();if(N.fid)Post.shareKey();if(S.has('m:farm'))dayStart();const ml=scene==='world'&&W.mailOn()&&Post.unread()?1:0;if(ml&&!st.mail){snd('ding');toast('Ve schránce je vzkaz!')}if(scene==='world')st.mail=ml;
   if(F.lead()&&S.has('m:farm')){const n=Math.floor(S.count('heart')/15),g=S.get('g:gifts',0)||0;if(S.get('g:gifts')==null)S.set('g:gifts',n);else if(n>g){S.set('g:gifts',n);S.add('mince',15+goalN()*3)}for(const b of BADGES)if(!S.get('k:'+b.k)&&stat(b.s)>=b.v){S.set('k:'+b.k,1);S.add('mince',25);break}}
 }
 
@@ -157,7 +163,7 @@ function slowTick(){
 function setScene(s){scene=s;document.body.dataset.s=s;for(const[i,m]of[['menu','menu'],['join','join'],['lobby','lobby']])$(i).hidden=s!==m;$('ask').hidden=true;hc='';hud();if(s!=='world')tipset('',null);if(s==='world'&&prop&&online())uiAsk(prop)}
 function toMenu(){setScene('menu');menuUI()}
 function menuUI(){$('aface').src=faceURL(P.an,220);$('aname').textContent=P.nm;$('bsolo').textContent=N.fid?'Sám na ostrov':'Začít sám'}
-function enterWorld(){if(!N.fid){L.newFarm();F.starterFarm()}setScene('world');fresh=true;st.darkTo=F.day()===2?.42:0;cam.to={x:0,y:.4,z:1};music(SE.s==='winter'?'winter':'farm');gesture();Post.initMail().then(()=>{if(N.fid)Post.shareKey()});const h=holiday(),d=new Date().toDateString();if(h&&ls.get('svatek')!==d){ls.set('svatek',d);setTimeout(()=>{if(scene==='world'&&!sheet){banner(h[0],h[1],4500);confetti(80);snd('bell')}},1400)}}
+function enterWorld(){if(!N.fid){L.newFarm();F.starterFarm()}setScene('world');fresh=true;if(!st.placed){st.placed=1;st.av.x=st.av.tx=isHost()?.1:1.35}st.darkTo=F.day()===2?.42:0;cam.to={x:0,y:.4,z:1};music(SE.s==='winter'?'winter':'farm');gesture();Post.initMail().then(()=>{if(N.fid)Post.shareKey()});const h=holiday(),d=new Date().toDateString();if(h&&ls.get('svatek')!==d){ls.set('svatek',d);setTimeout(()=>{if(scene==='world'&&!sheet){banner(h[0],h[1],4500);confetti(80);snd('bell')}},1400)}}
 function toLobby(code){const c=code||(N.room&&N.code)||ls.get('par')||L.makeCode();if(!N.fid&&!code&&!ls.get('par')){L.newFarm();F.starterFarm()}if(!N.room||N.code!==c)L.openCode(c);setScene('lobby');lobbyUI(true)}
 let lk='';
 function lobbyUI(f){if(scene!=='lobby')return;const w=performance.now()-0,wait=L.now()-N.since,on=N.room?.online(),ok=online()&&N.sync;const k=[N.code,online(),ok,mateName(),mateAn(),N.full,on,wait>8000,wait>15000,mp().fid].join('|');if(k===lk&&!f)return;lk=k;
@@ -211,6 +217,11 @@ function frame(){
 setInterval(()=>{if(document.hidden){L.tickLink(.2);if(scene==='race')raceTick(.05)}},200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&scene!=='menu')navigator.wakeLock?.request('screen').catch(()=>{})});
 const link=()=>{const h=location.hash.slice(1);if(/^\d{5}$/.test(h)){history.replaceState(null,'',location.pathname+location.search);digits=h;setScene('join');joinUI()}};addEventListener('hashchange',link);
+
+/* tlačítko nebo gesto Zpět v Androidu nesmí hru shodit uprostřed zatáčky */
+let backAt=0;const guard=()=>{try{history.pushState({ostrov:1},'')}catch{}};
+for(const i of['bplay','bcode','bsolo'])$(i).addEventListener('click',()=>{if(!history.state?.ostrov)guard()});
+addEventListener('popstate',()=>{if(scene==='menu')return;if(sheet&&sheet.id!=='res'){close();guard();return}if(scene==='race'||scene==='game'){guard();return}if(scene==='join'||scene==='lobby'){toMenu();guard();return}if(st.edit){st.edit=false;st.ghost=null;ghostUI();guard();return}if(performance.now()-backAt<2500){L.save();history.back();return}backAt=performance.now();toast('Ještě jednou Zpět a hra se zavře');guard()});
 
 /* ---------- start ---------- */
 resize();L.loadFarm();const A=ls.get('zvuk',{s:1,m:1,v:1});setAudio(A.s,A.m);setVib(!!A.v);

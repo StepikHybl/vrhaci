@@ -14,7 +14,9 @@ let ack=0,peerKey='',pingId=0,pingAt=0,pingSent=0,lastPo=0,po=null,pings=[],last
 export const mp=()=>N.mate?.presence||{};
 export const online=()=>!!N.mate&&!N.gone;
 export const isHost=()=>!N.mate||(S.dev+N.room.me)<((mp().dev||'')+N.mate.peer);
-export const T=()=>now()+(online()&&!isHost()?N.off:0);
+/* během závodu nebo minihry se posun hodin nemění, ani když spojení na chvíli vypadne */
+export const T=()=>now()+(N.hold??(N.mate&&!isHost()?N.off:0));
+export const holdClock=on=>{N.hold=null;if(on)N.hold=T()-now()};
 export const mateName=()=>typeof mp().nm==='string'?mp().nm.slice(0,20):'Parťák';
 export const mateAn=()=>CRITTERS.includes(mp().an)?mp().an:'zajic';
 export const mateCol=()=>COLORS.includes(mp().col)?mp().col:'#4cc9f0';
@@ -43,17 +45,19 @@ function sync(){
     else{const again=all.find(p=>p.presence.dev===mp().dev&&(!p.presence.w||p.presence.w===me));if(again)setMate(again);else if(!N.gone)N.gone=now()-(r.peers().some(p=>p.peer===N.mate.peer)?4500:0)}}
   if(!N.mate){const ok=all.find(p=>!p.presence.w||p.presence.w===me);N.full=!ok&&all.length>0;if(ok){setMate(ok);N.on.join?.()}}
   /* dva stejní na jednom ostrově by se pletli: ten, kdo si nevybíral, dostane jiné zvířátko a barvu */
-  if(N.mate&&!isHost()){let ch=0;const o=(L,v)=>L[(L.indexOf(v)+1+Math.floor(Math.random()*(L.length-1)))%L.length];if(P.an===mp().an&&(!P.own||mp().own)){P.an=o(CRITTERS,P.an);ch=1}if(P.car.c===mp().car?.c&&!P.carOwn){P.car.c=o(COLORS.slice(0,8),P.car.c);ch=1}if(P.col===mp().col){P.col=o(COLORS.slice(0,8),P.col);ch=1}if(ch){saveP();N.on.look?.()}}
+  if(N.mate&&!isHost()){let ch=0;const o=(L,v)=>L[(L.indexOf(v)+1+Math.floor(Math.random()*(L.length-1)))%L.length];if(P.an===mp().an&&(!P.own||mp().own)){P.an=o(CRITTERS,P.an);ch=1}if(P.car.c===mp().car?.c&&!P.carOwn){P.car.c=o(COLORS.slice(0,8),P.car.c);ch=1}if(P.nm===mp().nm){P.nm=o(NAMES,P.nm);ch=1}if(P.col===mp().col){P.col=o(COLORS.slice(0,8),P.col);ch=1}if(ch){saveP();N.on.look?.()}}
   if(N.mate){const p=mp();
     if(num(p.pi)&&(!po||po[0]!==p.pi))po=[p.pi,Math.round(now())];
     if(Array.isArray(p.po)&&p.po.every(num)&&p.po[0]===pingId&&lastPo!==pingId){lastPo=pingId;const t=now(),rt=t-pingSent;pings.push([rt,p.po[1]+rt/2-t]);if(pings.length>10)pings.shift();const b=pings.reduce((a,c)=>c[0]<a[0]?c:a);N.rtt=b[0];N.offT=b[1];if(pings.length<4||Math.abs(N.offT-N.off)>300)N.off=N.offT}
     farm(p);
-    if(p.prop&&typeof p.prop==='object'&&p.prop.id!==N.seenProp){N.seenProp=p.prop.id;N.on.prop?.(p.prop)}
+    if(p.prop&&typeof p.prop==='object'&&p.prop.id!==N.seenProp&&p.prop.id!==N.dup){N.seenProp=p.prop.id;N.on.prop?.(p.prop)}
     if(!p.prop&&N.seenProp){N.seenProp=null;N.on.prop?.(null)}
     if(N.prop&&p.no===N.prop.id){const q=N.prop;N.prop=null;N.on.refused?.(q)}
+    /* oba chtějí totéž ve stejnou chvíli: není na co čekat */
+    if(isHost()&&N.prop&&p.prop&&same(N.prop,p.prop)&&N.lastSes!==p.prop.id){const q=N.prop;N.prop=null;N.yes=null;N.dup=p.prop.id;begin(q)}
     if(isHost()){if(N.prop&&p.yes===N.prop.id){const q=N.prop;N.prop=null;begin(q)}
       else if(p.prop&&N.yes===p.prop.id&&N.lastSes!==p.prop.id)begin(p.prop)}
-    else if(p.ses&&typeof p.ses==='object'&&p.ses.id!==N.lastSes&&num(p.ses.start)){N.lastSes=p.ses.id;if(N.prop&&N.prop.id===p.ses.id)N.prop=null;N.on.ses?.(p.ses)}
+    else if(p.ses&&typeof p.ses==='object'&&p.ses.id!==N.lastSes&&num(p.ses.start)){N.lastSes=p.ses.id;N.prop=null;N.on.ses?.(p.ses)}
   }
   pub();N.on.any?.()
 }
@@ -69,7 +73,8 @@ function begin(q){N.lastSes=q.id;const s={id:q.id,type:q.type,arg:q.arg??null,st
 /* návrh společné akce: spustí se, až ho druhý potvrdí */
 export function propose(type,arg=null){if(!online())return false;N.prop={id:rid(5),type,arg};pub();return true}
 export function cancelProp(){N.prop=null;pub()}
-export function accept(id){N.yes=id;pub();if(isHost())sync()}
+export const same=(a,b)=>a&&b&&a.type===b.type&&(a.type!=='buy'||JSON.stringify(a.arg)===JSON.stringify(b.arg));
+export function accept(id){N.prop=null;N.yes=id;pub();if(isHost())sync()}
 export function refuse(id){N.no=id;pub()}
 
 export function tickLink(dt){

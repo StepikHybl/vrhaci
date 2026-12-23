@@ -37,12 +37,13 @@ export function commitNight(id,r){const q=r.ok/r.n,c=Math.round((14+goalN()*7)*(
 export function commitFish(id,r){const n=Math.ceil(r.n/2);S.add('ryba',n);S.add('fish',r.n);S.set('q:res',{id,t:'fish',n:r.n,got:n})}
 export function commitCake(id,r){const c=Math.round((r.n*1.6+r.perf*2+(r.full?25:0))*(1+goalN()*.05)),b=S.get('g:cake',0)||0,rec=r.n>b?1:0;if(rec)S.set('g:cake',r.n);S.add('mince',c);S.add('cake',1);S.set('q:res',{id,t:'cake',n:r.n,pf:r.perf,pay:c,rec,full:r.full})}
 export function commitDig(id,r){const c=Math.round(r.n*4*(1+goalN()*.05));S.add('mince',c);S.set('q:res',{id,t:'dig',n:r.n,pay:c})}
-export function commitTower(id,r){const g=goal();if(r.ok&&g&&g.id===r.arg?.g){S.add('mince',-g.c);S.add('tower',1);S.set('g:goal',goalN()+1);S.set('u:'+g.id,1)}S.set('q:res',{id,t:'tower',ok:r.ok?1:0})}
+const payOnce=(what,c)=>S.set('c:za-'+what+':mince',-c);
+export function commitTower(id,r){const g=goal();if(r.ok&&g&&g.id===r.arg?.g){payOnce(g.id,g.c);S.add('tower',1);S.set('g:goal',goalN()+1);S.set('u:'+g.id,1)}S.set('q:res',{id,t:'tower',ok:r.ok?1:0})}
 export function buyBlock(){const g=goal();if(!g)return null;if(g.at&&!cleared(g.at))return'Nejdřív spolu vykliďte '+ISLANDS[g.at].ak;if(S.count('mince')<g.c)return'Chybí ještě '+pl(g.c-S.count('mince'),'mince','mince','mincí');return''}
 export function commitBuy(a){
-  if(a?.up){const u=UPG.find(u=>u.k===a.up),l=upg(a.up);if(u&&l<3&&S.count('mince')>=u.c[l]){S.add('mince',-u.c[l]);S.set('u:up-'+a.up,l+1)}return}
-  if(a?.star){const n=S.get('g:star',0)||0;if(goal()||a.star!==n+1||S.count('mince')<starCost(n))return;S.add('mince',-starCost(n));S.set('g:star',n+1);return}
-  const g=goal();if(!g||g.id!==a?.g||g.t==='tower'||buyBlock())return;S.add('mince',-g.c);S.set('g:goal',goalN()+1);S.set('u:'+g.id,1)
+  if(a?.up){const u=UPG.find(u=>u.k===a.up),l=upg(a.up);if(u&&l<3&&S.count('mince')>=u.c[l]){payOnce('up-'+a.up+l,u.c[l]);S.set('u:up-'+a.up,l+1)}return}
+  if(a?.star){const n=S.get('g:star',0)||0;if(goal()||a.star!==n+1||S.count('mince')<starCost(n))return;payOnce('hv'+(n+1),starCost(n));S.set('g:star',n+1);return}
+  const g=goal();if(!g||g.id!==a?.g||g.t==='tower'||buyBlock())return;payOnce(g.id,g.c);S.set('g:goal',goalN()+1);S.set('u:'+g.id,1)
 }
 export function starterFarm(){for(let i=0;i<9;i++)S.set(plotKey('home',i),i<6?['mrkev',1,0]:0);S.add('mince',10);[['cesta',-1,0],['cesta',0,0],['cesta',1,0],['cesta',2,0],['cesta',0,-1],['lampa',1,-1],['kvet1',-1,-2],['plot',-3,4],['plot',-2,4],['plot',-1,4],['kvet2',3,1],['lavicka',1,-2]].forEach((d,i)=>S.set('d:start'+i,[d[0],'home',d[1],d[2]]));ensureOrders()}
 export {ITEMS,GOALS,recipes};

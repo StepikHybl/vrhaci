@@ -36,7 +36,10 @@ p{margin:0}
 .goal{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:6px;padding:0 14px 0 4px;text-align:left}
 .goal #gic{width:42px;height:42px;display:grid;place-items:center}.goal #gic img{width:42px;height:42px;object-fit:contain}
 .gt b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt i{display:block;height:11px;border-radius:6px;background:#e3d5c0;border:2px solid var(--ink);overflow:hidden;margin-top:2px}
+.gt i{position:relative;display:block;height:16px;border-radius:6px;background:#e3d5c0;border:2px solid var(--ink);overflow:hidden;margin-top:2px}
+.gt s{position:absolute;inset:0;font:700 10px/12px Rubik,sans-serif;text-align:center;text-decoration:none;color:var(--ink)}
+.need .src{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pod{position:relative;display:flex;justify-content:center;gap:0;padding-bottom:34px}.pod img{width:118px;height:118px;margin:0 -6px}.pod .pl{position:absolute;bottom:0;left:0;right:0}
 .gt u{display:block;height:100%;background:linear-gradient(#a6f08f,var(--g));width:0;transition:width .5s}
 .goal.ok{animation:glow 1s infinite alternate}
 @keyframes glow{to{background:#ffe88f;transform:scale(1.03)}}
@@ -101,7 +104,7 @@ h2{margin:0;font-size:27px;line-height:1.1}
 @keyframes up{from{transform:translateY(60%)}}
 #sheet h2{padding:2px 50px 10px 6px}
 #sx{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:#ff8f8f;padding:8px;color:#fff;z-index:2}
-#sb{display:grid;gap:11px}
+#sb{display:grid;gap:11px}#sb>.btn,#sb>.row{justify-self:center}
 .card{border:4px solid var(--ink);border-radius:21px;background:#fff;padding:9px 11px;display:grid;gap:7px}
 .card.done{background:#dff7d3}
 .h{display:flex;align-items:center;gap:10px}.h>img{width:56px;height:56px;object-fit:contain;flex:none}.h>div{flex:1}.h b{font-size:18px;line-height:1.1;display:block}
@@ -130,6 +133,7 @@ textarea{width:100%;height:74px;border:3px solid var(--ink);border-radius:14px;p
 #banner b{display:block;font-size:clamp(30px,9.500vw,44px);line-height:1.05;text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 6px 0 var(--ink)}
 #banner span{display:inline-block;margin-top:9px;background:var(--ink);padding:5px 15px;border-radius:14px;font-weight:700}
 @keyframes pop{from{transform:scale(.3)}}
-#bexit{position:fixed;right:10px;bottom:max(12px,var(--sb));width:44px;height:44px;border-radius:50%;border:0;background:#4a355899;color:#fff;padding:11px}
+#bhonk{position:fixed;right:10px;top:calc(max(8px,var(--st)) + 74px);width:52px;height:52px;border-radius:50%;border:4px solid var(--ink);background:var(--cream);padding:6px}#bhonk img{width:100%;height:100%}#bhonk:active{transform:scale(.9)}
+#bexit{position:fixed;left:10px;top:calc(max(8px,var(--st)) + 118px);width:44px;height:44px;border-radius:50%;border:0;background:#4a355899;color:#fff;padding:11px}
 @media (max-height:640px){#qr{width:92px}#pad button{height:46px}.ov{gap:7px}.who img{width:76px;height:76px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

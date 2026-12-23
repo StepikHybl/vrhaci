@@ -90,7 +90,7 @@ export const GUESTS=['prase','mys','sova','jezek','vlk','jezevec'];
 export const COLORS=['#ff6b6b','#ff9f43','#ffd166','#7bd389','#4cc9f0','#5b7cfa','#b388ff','#ff8fc7','#fff6e9','#5a4a6b'];
 export const STICKERS=['nic','srdce','hvezda','blesk','kvetina','pruhy','tecky','mrkev'];
 export const NAMES=['Rychlá Mrkev','Tichý Traktor','Sladká Jahoda','Kapitán Kedlubna','Paní Pampeliška','Pan Ředkvička','Veselá Dýně','Divoká Slepice','Baron Brambora','Zlatý Klas','Teta Cibulka','Strýc Hrášek','Bystrá Včelka','Líná Ovečka','Šikovný Krtek','Malinová Bouře'];
-export const UPG=[{k:'motor',n:'Motor',d:'Auta jedou rychleji',c:[80,220,480]},{k:'turbo',n:'Turbo',d:'Turbo vydrží déle',c:[80,220,480]},{k:'korba',n:'Korba',d:'Víc mincí za dovezený náklad',c:[100,260,560]}];
+export const UPG=[{k:'motor',n:'Motor',ak:'motor',ok:'vylepšený',d:'Auta jedou rychleji',c:[80,220,480]},{k:'turbo',n:'Turbo',ak:'turbo',ok:'vylepšené',d:'Turbo vydrží déle',c:[80,220,480]},{k:'korba',n:'Korba',ak:'korbu',ok:'vylepšená',d:'Víc mincí za dovezený náklad',c:[100,260,560]}];
 /* samolepky do alba: společné úspěchy */
 export const BADGES=[
   {k:'r1',n:'První jízda',s:'race',v:1},{k:'r10',n:'Závodníci',s:'race',v:10},{k:'r40',n:'Legendy silnic',s:'race',v:40},
@@ -104,6 +104,8 @@ export function season(d=new Date()){const m=d.getMonth()+1,day=d.getDate();cons
 for(const k in ISLANDS)ISLANDS[k].plots=ISLANDS[k].plots.map(([a,b])=>[Math.round(a)+0,Math.round(b)]);
 export const NOTES=['Dnes si dejte k večeři něco dobrého.','Obejmi parťáka. Hned teď.','Kdo najde láhev, dostane pusu.','Zítra bude hezky, i kdyby pršelo.','Nejlepší farma je ta společná.','Slepice vás tajně obdivují.','Zasmějte se spolu aspoň třikrát denně.','Mrkev je zdravá. Čokoláda taky, trochu.','Vzpomeňte si na svůj první společný výlet.','Naplánujte si spolu něco malého na víkend.','Ten druhý má dnes právo vybrat film.','Mýval vzkazuje, že se polepší. Lže.','Řekni druhému jednu věc, kterou na něm máš rád.','Na světě je málo tak dobrých týmů.','Kdo prohraje kámen nůžky papír, vaří čaj.','Moře pozdravuje.','Tahle láhev plavala tři týdny kvůli vám dvěma.','Dneska jste spolu skvělí. Včera taky.'];
 for(const k in ISLANDS)ISLANDS[k].ak||=ISLANDS[k].n;
+/* čtvrtý pád cílů pro věty typu „Máte na…“ */
+export const AK={kurnik:'kurník',pekarna:'pekárnu',garaz:'garáž',molo:'rybářské molo',chlev:'chlév',pec:'velkou pec',zmrz:'zmrzlinárnu',vcelin:'včelín',kuchyne:'kuchyni',ovcin:'ovčín',pletarna:'pletárnu',cokoladovna:'čokoládovnu',slavnost:'velkou slavnost'};
 export const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
 export const PETS={kurnik:['Pipka','Kvokna','Bohdana'],chlev:['Stračena','Malina'],vcelin:['Bzučka','Mája','Žihadlo'],ovcin:['Beruška','Vločka','Kudrna']};
 /* sváteční dny: dárek dne je trojnásobný a k tomu ohňostroj */

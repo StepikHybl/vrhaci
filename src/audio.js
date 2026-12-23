@@ -23,7 +23,7 @@ export function snd(k,p=0){
     case'count':tone(523,523,.16,'square',.1);break;case'go':tone(1047,1047,.4,'square',.12);break;
     case'fruit':tone(hz(PENTA[p%11]+12),hz(PENTA[p%11]+12),.1,'triangle',.18);break;case'turbo':tone(140,700,.6,'sawtooth',.12);hiss(.7,1200,.3);break;
     case'bump':tone(140,60,.16,'triangle',.4);hiss(.1,400,.35);break;case'splash':hiss(.25,1100,.4);break;case'jump':tone(300,800,.25,'sine',.2);break;case'land':tone(120,60,.12,'triangle',.35);break;
-    case'hen':for(let i=0;i<3;i++)tone(700,1100,.06,'square',.05,i*.07);break;case'win':seq([0,4,7,12,7,12,16],.22,'triangle',.2,.11);break;case'lose':seq([7,4,2,0],.28,'triangle',.18,.16);break;
+    case'honk':for(const d of[0,.13]){tone(440,440,.1,'square',.07,d);tone(554,554,.1,'square',.05,d)}break;case'honk2':for(const d of[0,.13]){tone(349,349,.1,'square',.07,d);tone(440,440,.1,'square',.05,d)}break;case'hen':for(let i=0;i<3;i++)tone(700,1100,.06,'square',.05,i*.07);break;case'win':seq([0,4,7,12,7,12,16],.22,'triangle',.2,.11);break;case'lose':seq([7,4,2,0],.28,'triangle',.18,.16);break;
     case'fw':hiss(.5,700,.4);tone(200,60,.3,'sine',.25);for(let i=0;i<5;i++)tone(1200+Math.random()*1500,900,.12,'sine',.04,.1+i*.05);break;
     case'moo':tone(170,130,.5,'sawtooth',.07);break;case'baa':for(let i=0;i<5;i++)tone(380,340,.06,'sawtooth',.05,i*.06);break;case'quack':tone(500,300,.1,'square',.06);tone(480,280,.12,'square',.06,.14);break;case'cluck':tone(600,900,.05,'square',.05);tone(700,500,.07,'square',.05,.07);break;case'buzz':tone(210,240,.3,'sawtooth',.05);break;
     case'join':seq([7,12],.16,'triangle',.22,.1);break;case'night':seq([12,10,7,3],.4,'sine',.16,.22);break;case'whoosh':hiss(.09,2400,.2);break;case'emote':tone(660,990,.1,'sine',.2);break

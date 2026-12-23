@@ -15,8 +15,10 @@ export class Store{
   out(ack,max=60){const r=[];for(const[k,s]of this.q)if(s>ack)r.push([s,k]);r.sort((a,b)=>a[0]-b[0]);const c=r.slice(0,max);return c.length?{to:c[c.length-1][0],e:c.map(([,k])=>[k,...this.m.get(k)])}:null}
   apply(es){let n=0;const lim=Date.now()+6e5;for(const e of es){if(!Array.isArray(e)||e.length!==4)continue;const[k,v,t,b]=e;if(typeof k!=='string'||!KEY.test(k)||typeof t!=='number'||t>lim||typeof b!=='string'||b.length>12||JSON.stringify(v)?.length>400)continue;
     const o=this.m.get(k);if(o&&(o[1]>t||(o[1]===t&&o[2]>=b)))continue;if(k[0]==='c'&&!Number.isFinite(v))continue;this.put(k,[v,t,b]);n++}return n}
+  /* obnova ze zálohy: všechno se zapíše jako nové, takže to převezme i druhý telefon */
+  restore(a){const o=[...this.m.keys()],B=new Map(a.map(e=>[e[0],e[1]]));for(const[k,v]of B)if(KEY.test(k))this.set(k,v);for(const k of o)if(!B.has(k))this.set(k,k[0]==='c'?0:null)}
   dump(){return[...this.m].map(([k,e])=>[k,...e])}
-  load(a){this.m.clear();this.q.clear();this.tot={};this.seq=0;const f=this.on;this.on=()=>{};this.apply(a);for(const k of this.m.keys())this.q.set(k,++this.seq);this.on=f;this.dirty=false}
+  load(a){this.m.clear();this.q.clear();this.tot={};const f=this.on;this.on=()=>{};this.apply(a);for(const k of this.m.keys())this.q.set(k,++this.seq);this.on=f;this.dirty=false}
 }
 /* zkušební stránka pouští dvě hry vedle sebe, každá má vlastní úložiště podle jména okna */
 const PRE=/^ostrov-zk\w-$/.test(globalThis.name||'')?globalThis.name:'ostrov-';

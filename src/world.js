@@ -41,7 +41,15 @@ function islandPic(id,lo){
   for(let i=0;i<(I.th==='sand'?10:34);i++){const[X,Y]=spot();tuft(X,Y,I.th==='sand'?'#e0b96a':I.th==='ice'?'#b5dcf0':b)}
   const fl=I.th==='meadow'?46:I.th==='magic'?34:SE.s==='winter'||I.th==='ice'||I.th==='volcano'?0:I.th==='sand'?0:14;for(let i=0;i<fl;i++){const[X,Y]=spot(),c=['#fff','#ffd166','#ff8fc7','#ff8f6b'][i%4];q.fillStyle=c;for(let j=0;j<5;j++){q.beginPath();q.arc(X+Math.cos(j*1.257)*4,Y+Math.sin(j*1.257)*4,3.2,0,TAU);q.fill()}q.fillStyle='#ffb03b';q.beginPath();q.arc(X,Y,2.6,0,TAU);q.fill()}
   if(I.th==='sand')for(let i=0;i<12;i++){const[X,Y]=spot();q.fillStyle=['#ff8fa3','#fff','#ffb347'][i%3];q.beginPath();q.ellipse(X,Y,6,4.500,r()*3,0,TAU);q.fill()}
-  if(SE.s==='winter'&&I.th!=='sand'&&I.th!=='volcano')for(let i=0;i<15;i++){const[X,Y]=spot(),w=30+r()*46;q.fillStyle='#5f9fb0';q.globalAlpha=.25;for(const d of[4,0]){if(!d){q.fillStyle='#fff';q.globalAlpha=.96}q.beginPath();q.ellipse(X,Y+d,w,w*.36,0,0,TAU);q.ellipse(X+w*.55,Y+d+4,w*.55,w*.24,0,0,TAU);q.ellipse(X-w*.5,Y+d-3,w*.5,w*.22,0,0,TAU);q.fill()}}q.globalAlpha=1;
+  if(id!=='home'){/* drobnosti podle prostředí, ať ostrov není prázdný */
+    const near=(X,Y)=>I.plots.some(p=>Math.abs(p[0]*100-X)<75&&Math.abs(p[1]*100-Y)<75);
+    const kv={grass:3,hill:6,forest:3,autumn:3,meadow:2,magic:7}[I.th]||0;for(let i=0;i<kv;i++){const[X,Y]=spot();if(near(X,Y))continue;for(let j=0;j<6;j++){const a=X+(r()-.5)*90,b2=Y+(r()-.5)*46,c=I.th==='autumn'?['#ff9f43','#f0525f','#ffd166'][j%3]:I.th==='magic'?['#fff','#ff8fc7','#b388ff'][j%3]:['#fff','#ffd166','#ff8fc7'][(i+j)%3];q.strokeStyle='#4f9e58';q.lineWidth=3;q.beginPath();q.moveTo(a,b2);q.lineTo(a,b2-12);q.stroke();q.fillStyle=INK;q.beginPath();q.arc(a,b2-15,7.500,0,TAU);q.fill();q.fillStyle=c;q.beginPath();q.arc(a,b2-15,5.200,0,TAU);q.fill();q.fillStyle='#ffffffb0';q.beginPath();q.arc(a-1.500,b2-17,1.800,0,TAU);q.fill()}}
+    if(I.th==='hill'||I.th==='grass'||I.th==='forest'||I.th==='autumn'){q.fillStyle=I.th==='autumn'?'#e8d08e':'#e6d6a0';q.globalAlpha=.75;let[X,Y]=[-I.w*30,I.h*26];for(let i=0;i<13;i++){X+=44+r()*8;Y+=(r()-.62)*46;if(!near(X,Y)){q.beginPath();q.ellipse(X,Y,17,10,r()-.5,0,TAU);q.fill()}}q.globalAlpha=1}
+    if(I.th==='volcano')for(let i=0;i<9;i++){const[X,Y]=spot();if(near(X,Y))continue;q.fillStyle=INK;q.beginPath();q.moveTo(X-13,Y+4);q.lineTo(X-3,Y-25);q.lineTo(X+13,Y+4);q.fill();q.fillStyle=['#ff8f3c','#b388ff','#ff6b6b'][i%3];q.beginPath();q.moveTo(X-8,Y+1);q.lineTo(X-2,Y-18);q.lineTo(X+8,Y+1);q.fill()}
+    if(I.th==='ice')for(let i=0;i<8;i++){const[X,Y]=spot();q.fillStyle='#7fb8d8';q.beginPath();q.moveTo(X-12,Y+4);q.lineTo(X-2,Y-26);q.lineTo(X+12,Y+4);q.fill();q.fillStyle='#e8f8ff';q.beginPath();q.moveTo(X-7,Y+1);q.lineTo(X-2,Y-18);q.lineTo(X+3,Y+1);q.fill()}
+    if(I.th==='sand')for(let i=0;i<5;i++){const[X,Y]=spot();q.fillStyle=INK;q.save();q.translate(X,Y);q.rotate(r()*3);const s=new Path2D;for(let j=0;j<10;j++){const R=j%2?6:14,a=j/10*TAU;s.lineTo(Math.cos(a)*R,Math.sin(a)*R)}s.closePath();q.lineJoin='round';q.strokeStyle=INK;q.lineWidth=5;q.stroke(s);q.fillStyle=i%2?'#ffb347':'#ff8fa3';q.fill(s);q.restore()}
+  }
+  if(SE.s==='winter'&&I.th!=='sand'&&I.th!=='volcano')for(let i=0;i<(I.th==='ice'||id==='home'?15:9);i++){const[X,Y]=spot(),w=30+r()*46;q.fillStyle='#5f9fb0';q.globalAlpha=.25;for(const d of[4,0]){if(!d){q.fillStyle='#fff';q.globalAlpha=.96}q.beginPath();q.ellipse(X,Y+d,w,w*.36,0,0,TAU);q.ellipse(X+w*.55,Y+d+4,w*.55,w*.24,0,0,TAU);q.ellipse(X-w*.5,Y+d-3,w*.5,w*.22,0,0,TAU);q.fill()}}q.globalAlpha=1;
   for(const[px,py]of I.plots){const X=px*100,Y=py*100;q.fillStyle='#00000022';q.beginPath();q.roundRect(X-47,Y-42,94,94,17);q.fill();q.fillStyle=INK;q.beginPath();q.roundRect(X-48,Y-48,96,96,18);q.fill();q.fillStyle=I.th==='volcano'?'#6b4650':'#b07a52';q.beginPath();q.roundRect(X-44,Y-44,88,88,15);q.fill();q.fillStyle=I.th==='volcano'?'#573842':'#96623f';for(let j=0;j<4;j++){q.beginPath();q.roundRect(X-38,Y-36+j*20,76,9,4.500);q.fill()}q.fillStyle='#ffffff26';q.beginPath();q.roundRect(X-40,Y-42,80,6,3);q.fill()}
   q.restore();c.ox=W/2;c.oy=H/2-10;c.uw=W;c.uh=H;cache.set(k,c);let big=0;for(const[kk]of cache)if(!kk.includes(':lo'))big++;if(big>5)for(const kk of cache.keys())if(!kk.includes(':lo')){cache.delete(kk);break}return c
 }
@@ -63,7 +71,7 @@ export function canPlace(isl,tx,ty,skip){const I=ISLANDS[isl];if(!inside(isl,I.x
 const now=()=>Date.now();
 export const plotKey=(isl,i)=>`p:${isl}:${i}`;
 export function plot(isl,i){const v=S.get(plotKey(isl,i));if(!Array.isArray(v)||!CROPS.includes(v[0]))return{c:null};const g=ITEMS[v[0]].c*1000*(v[2]?.7:1),u=(now()-v[1])/g;return{c:v[0],u:clamp(u,0,1),r:u>=1,w:!!v[2],left:Math.max(0,g-(now()-v[1]))/1000}}
-export function pen(b,i){const v=S.get(`a:${b}:${i}`,0),q=PENS[b];if(!v)return q.eat?{h:1}:{u:0,r:0,left:q.s};const u=(now()-v)/(q.s*1000);return{u:clamp(u,0,1),r:u>=1,left:Math.max(0,q.s-(now()-v)/1000)}}
+export function pen(b,i){const v=S.get(`a:${b}:${i}`,0),q=PENS[b];if(!v)return q.eat?{h:1}:{u:1,r:1,left:0};const u=(now()-v)/(q.s*1000);return{u:clamp(u,0,1),r:u>=1,left:Math.max(0,q.s-(now()-v)/1000)}}
 export const SLOTS=3;
 export function slot(b,i){const v=S.get(`b:${b}:${i}`);if(!Array.isArray(v))return null;const r=MAKERS[b].find(r=>r.out===v[0]);if(!r)return null;const u=(now()-v[1])/(r.s*1000);return{r,u:clamp(u,0,1),done:u>=1,left:Math.max(0,r.s-(now()-v[1])/1000)}}
 export const recipes=b=>MAKERS[b].filter(r=>!r.need||has(r.need));
@@ -92,8 +100,10 @@ const wildCache={};const wl=id=>wildCache[id]||=wild(id);
 export const wildLeft=id=>wl(id).filter(o=>!S.get(`x:${id}:${o.i}`));
 const dmg={};
 function tapWild(id,o){const k=id+o.i;st.anim['w'+k]=performance.now();
-  if(o.k==='balvan'&&online()){const a=`x:${id}:${o.i}.${S.dev}`,n=(S.get(a,0)||0)+1;S.set(a,n);snd('rock');buzz(18);fx.burst(o.x*100,o.y*100-20,7,['#b9b4c7','#8d87a3'],{v:200});const by=S.keys(`x:${id}:${o.i}.`).filter(q=>(S.get(q)||0)>=3);if(by.length<2){if(n===3)fx.text(o.x*100,o.y*100-90,'Teď '+mateName()+'!','#ffe27a',26);return}}
+  if(o.k==='balvan'&&online()){const a=`x:${id}:${o.i}.${S.dev}`,n=(S.get(a,0)||0)+1;S.set(a,n);snd('rock');buzz(18);fx.burst(o.x*100,o.y*100-20,7,['#b9b4c7','#8d87a3'],{v:200});const by=S.keys(`x:${id}:${o.i}.`).filter(q=>(S.get(q)||0)>=3);if(by.length>=2){breakWild(id,o);return}{if(n===3)fx.text(o.x*100,o.y*100-90,'Teď '+mateName()+'!','#ffe27a',26);return}}
   else{dmg[k]=(dmg[k]||0)+1;const rock=o.k==='kamen'||o.k==='balvan';snd(rock?'rock':'chop',dmg[k]);buzz(14);fx.burst(o.x*100,o.y*100-20,7,rock?['#b9b4c7','#8d87a3']:o.k==='ker'||o.k==='trs'?['#7ed968','#4ba04a']:['#d9a066','#a9744f'],{v:200,k:rock?'sq':'leaf',s:12});if(dmg[k]<o.hp)return}
+  breakWild(id,o)}
+function breakWild(id,o){if(S.get(`x:${id}:${o.i}`))return;
   S.set(`x:${id}:${o.i}`,1);snd('poof');shake(5);const n=o.k==='truhla'?20+goalN()*4:o.k==='bedna'?5:2;gain('mince',o.x,o.y,n);fx.text(o.x*100,o.y*100-60,'+'+n,'#ffe27a',30);fx.ring(o.x*100,o.y*100-10,'#fff',90);
   if(!wildLeft(id).length&&!S.get('u:clr-'+id)){S.set('u:clr-'+id,1)}}
 export const shake=n=>{if(!V.calm)st.shake=Math.max(st.shake,n)};
@@ -165,11 +175,20 @@ function dropGhost(drag){const g=st.ghost;if(!g)return;if(!g.ok){snd('no');retur
 export function buyGhost(){const g=st.ghost,d=DK[g.k];if(!g||!g.ok){snd('no');return false}if(S.count('mince')<d.c){fx.text((ISLANDS[g.isl].x+g.x)*100,(ISLANDS[g.isl].y+g.y)*100-60,'Málo mincí','#ffb3a0',28);snd('no');return false}S.add('mince',-d.c);S.set('d:'+S.dev+Math.random().toString(36).slice(2,7),[g.k,g.isl,g.x,g.y]);placed(g);const I=ISLANDS[g.isl];let n=null;for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]])if(canPlace(g.isl,g.x+a,g.y+b)){n=[g.x+a,g.y+b];break}if(n&&(g.k==='plot'||g.k==='cesta')){g.x=n[0];g.y=n[1]}else st.ghost=null;hooks.ui();return true}
 function placed(g){const I=ISLANDS[g.isl],X=(I.x+g.x)*100,Y=(I.y+g.y)*100;st.anim['d'+g.isl+g.x+','+g.y]=performance.now();fx.burst(X,Y+20,12,['#fff','#ffe27a','#ff8fc7'],{up:1,v:240,spread:2.600});snd('build');buzz(20)}
 
+/* kolik hotového na ostrově čeká a co je z toho nejcennější */
+const readyOn=id=>{if(!cleared(id))return null;const c={};ISLANDS[id].plots.forEach((_,i)=>{const p=plot(id,i);if(p.r)c[p.c]=(c[p.c]||0)+1});for(const b in PENS)if(has(b)&&spotPos(b)[2]===id)for(let i=0;i<PENS[b].n;i++)if(pen(b,i).r)c[PENS[b].give]=(c[PENS[b].give]||0)+1;for(const b in MAKERS)if(has(b)&&spotPos(b)[2]===id)for(let i=0;i<SLOTS;i++){const s=slot(b,i);if(s?.done)c[s.r.out]=(c[s.r.out]||0)+1}const k=Object.keys(c);if(!k.length)return null;return[k.reduce((a,q)=>a+c[q],0),k.sort((a,b)=>ITEMS[b].v-ITEMS[a].v)[0]]};
+/* kde se zboží bere: kamera tam přeletí a řekne, co dělat */
+export function goSource(k){if(ITEMS[k].c){st.seed=k;const L=isles().filter(i=>cleared(i)&&ISLANDS[i].plots.length).sort((a,b)=>Math.hypot(ISLANDS[a].x-cam.x,ISLANDS[a].y-cam.y)-Math.hypot(ISLANDS[b].x-cam.x,ISLANDS[b].y-cam.y));goTo(L[0]);return ITEMS[k].n+': zasej na pole, semínko už je vybrané'}
+  if(k==='ryba'){goSpot('molo');return'Ryby se chytají u mola, spolu na loďkách'}
+  for(const b in PENS)if(PENS[b].give===k){goSpot(b);return PENS[b].eat?ITEMS[k].n+': nakrm zvířátka ('+ITEMS[PENS[b].eat].n.toLowerCase()+') a chvilku počkej':ITEMS[k].n+': včely ho nosí samy, jen ho vyber'}
+  for(const b in MAKERS)if(MAKERS[b].some(r=>r.out===k)){goSpot(b);return ITEMS[k].n+': ťukni na budovu a vyrob'}return''}
+
 /* reakce na změny stavu, i když je udělal parťák */
 export function onChange(k,o,v,by){if(k[0]==='d')dirtyDeco();
   const mine=by===S.dev,p=k.split(':');
   if(!mine&&p[0]==='p'){const I=ISLANDS[p[1]],q=I?.plots[p[2]];if(!q)return;const X=(I.x+q[0])*100,Y=(I.y+q[1])*100;st.anim[p[1]+p[2]]=performance.now();if(o&&!v){st.mateHarv=performance.now();fx.burst(X,Y,7,['#7ed968','#4ba04a'],{up:1,v:220,k:'leaf',s:12});if(performance.now()-st.lastHarv<1600)hearts(X/100,Y/100)}else fx.burst(X,Y,5,['#6fd3ff','#fff'],{up:1,v:140})}
   else if(!mine&&p[0]==='d'&&Array.isArray(v)&&ISLANDS[v[1]]){st.anim['d'+v[1]+v[2]+','+v[3]]=performance.now();fx.burst((ISLANDS[v[1]].x+v[2])*100,(ISLANDS[v[1]].y+v[3])*100,10,['#fff','#ffe27a'],{up:1,v:220})}
+  else if(!mine&&p[0]==='x'&&p[2].includes('.')&&v>=3){/* ťukali oba naráz: dorazí ho ten, kdo vede hru */const i=p[2].split('.')[0],o2=wl(p[1]).find(q=>q.i==i);if(o2&&isHost()&&!S.get(`x:${p[1]}:${i}`)&&S.keys(`x:${p[1]}:${i}.`).filter(q=>(S.get(q)||0)>=3).length>=2)breakWild(p[1],o2)}
   else if(!mine&&p[0]==='x'&&!p[2].includes('.')&&v){const o2=wl(p[1]).find(q=>q.i==p[2]);if(o2){fx.burst(o2.x*100,o2.y*100-20,10,['#d9a066','#7ed968','#b9b4c7'],{v:220});fx.ring(o2.x*100,o2.y*100,'#fff',80)}if(!wildLeft(p[1]).length&&!S.get('u:clr-'+p[1])&&isHost())S.set('u:clr-'+p[1],1)}
 }
 export function riseIsland(id){st.rise[id]=performance.now();goTo(id,.8);snd('rise');shake(12);buzz([60,40,60,40,120])}
@@ -207,6 +226,7 @@ export function drawWorld(dt,opt={}){
   for(const id of isles()){const I=ISLANDS[id];if(!vis(I))continue;let oy=0,al=1;const r=st.rise[id];if(r){const u=(performance.now()-r)/1900;if(u>=1)delete st.rise[id];else{oy=(1-back(clamp(u,0,1)))*330;al=clamp(u*3,0,1);if(Math.random()<.7)fx.burst((I.x+(Math.random()-.5)*I.w)*100,(I.y+I.h*.42)*100,3,['#fff','#bff0f5'],{up:1,v:360,k:'ci',s:16})}}
     /* pěna */
     x.save();x.translate(I.x*100,I.y*100+14);x.globalAlpha=(.4+.18*Math.sin(t*1.6+I.x))*al;x.strokeStyle='#fff';x.lineWidth=9;x.stroke(foam(id,1.055+.012*Math.sin(t*1.6+I.x)));x.restore();
+    if(lo&&!opt.nobub&&!opt.noav){const n=readyOn(id);if(n)L.push([9e6,()=>{const X=I.x*100,Y=(I.y-I.h*.36)*100+Math.sin(t*3+I.x)*8;bubble(X,Y,84);put(x,"ic:"+n[1],X,Y-2,1.9);x.fillStyle=INK;x.beginPath();x.arc(X+58,Y-50,34,0,TAU);x.fill();x.fillStyle='#ff6b6b';x.beginPath();x.arc(X+58,Y-50,28,0,TAU);x.fill();x.fillStyle='#fff';x.font='40px "Titan One",Rubik';x.textAlign='center';x.textBaseline='middle';x.fillText(n[0],X+58,Y-48)}])}
     const c=islandPic(id,lo);x.globalAlpha=al;x.drawImage(c,I.x*100-c.ox,I.y*100-c.oy+oy,c.uw,c.uh);x.globalAlpha=1;if(r)continue;objects(id,I,L,t)}
   /* ostrov, který je na řadě, v mlze */
   if(gi&&!owned(g.id)&&vis(gi)){const c=islandPic(g.id,true);x.globalAlpha=.4;x.drawImage(c,gi.x*100-c.ox,gi.y*100-c.oy,c.uw,c.uh);x.globalAlpha=1;for(let i=0;i<13;i++){const a=i/13*TAU+t*.07,e=edge(g.id,a);x.fillStyle='#ffffff';x.globalAlpha=.5+.12*Math.sin(t+i);x.beginPath();x.ellipse(gi.x*100+e[0]*78+Math.sin(t*.4+i)*16,gi.y*100+e[1]*78,135+20*Math.sin(i*2),82,0,0,TAU);x.fill()}x.globalAlpha=1;
